@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.1.0
+// @version      2.2.0
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -321,7 +321,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.1.0';
+    let VERSION = '2.2.0';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1125,6 +1125,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     function toggleDark(e) {
       if (e) e.preventDefault();
       setDark(!document.documentElement.hasAttribute('data-fca-dark'), true);
+      touchSync();
     }
     function syncDarkUI(on) {
       host.classList.toggle('dark', on);
@@ -1143,6 +1144,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
 
     // ---------- 自訂頭像（只存在這個瀏覽器，別人看不到） ----------
     const AVATAR_KEY = 'fca-avatar';
+    const AVATAR_MAX = 48000;
     function applyAvatar() {
       let url = null;
       try { url = localStorage.getItem(AVATAR_KEY); } catch (e) { /* ignore */ }
@@ -1192,15 +1194,18 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     }
     function closeCrop() { $('.crop').classList.remove('on'); $('.stage img').removeAttribute('src'); }
     function saveCrop() {
-      // 縮到 256px、存成 JPEG，才不會塞爆 localStorage
+      // 縮到 256px、存成 JPEG；太大就降畫質，才放得進自我介紹欄位（上限約 6.5 萬字）
       const out = 256, sc = crop.base * crop.zoom, c = document.createElement('canvas');
       c.width = c.height = out;
       const g = c.getContext('2d');
       g.imageSmoothingQuality = 'high';
       g.drawImage(crop.img, -crop.x / sc, -crop.y / sc, crop.size / sc, crop.size / sc, 0, 0, out, out);
-      try { localStorage.setItem(AVATAR_KEY, c.toDataURL('image/jpeg', 0.9)); } catch (e) { alert(e); }
+      let url = '';
+      for (const q of [0.9, 0.8, 0.7, 0.6, 0.5]) { url = c.toDataURL('image/jpeg', q); if (url.length <= AVATAR_MAX) break; }
+      try { localStorage.setItem(AVATAR_KEY, url); } catch (e) { alert(e); }
       closeCrop();
       applyAvatar();
+      touchSync();
     }
     (function wireCrop() {
       const stage = $('.stage');
@@ -1274,6 +1279,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
           e.preventDefault(); e.stopPropagation();
           try { localStorage.removeItem(AVATAR_KEY); } catch (err) { /* ignore */ }
           applyAvatar();
+          touchSync();
         });
         wrap.append(cam, reset);
         const show = v => wrap.querySelectorAll('.fca-av').forEach(b => { b.style.opacity = v; });
@@ -1286,6 +1292,81 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
       applyAvatar();
     }
 
+    // ---------- 跨電腦同步：頭像和夜間模式存在 FlipClass 個人資訊的「自我介紹」 ----------
+    // FlipClass 沒有頭像欄位，自我介紹是唯一能存東西的地方（純文字，最多 65535 字）。
+    // 格式：FCA1.<修改時間>.<夜間 1/0/->.<頭像 JPEG base64 或 ->，時間比較新的那邊為準。
+    const SYNC_KEY = 'fca-sync-v1';
+    const SYNC_MS = 10 * 60 * 1000;
+    const SYNC_RE = /FCA1\.(\d+)\.([01-])\.([A-Za-z0-9+/=]+|-)/;
+    let sync = { t: 0, pulled: 0 };
+    try { sync = { ...sync, ...JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') }; } catch (e) { /* ignore */ }
+    const saveSync = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) { /* ignore */ } };
+    let pushTimer = 0;
+    function touchSync() {
+      sync.t = Date.now(); saveSync();
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => pushSync().catch(() => {}), 1500);
+    }
+    async function profileForm() {
+      // 一律從「我的個人資訊」轉址進去，確保改的是自己的資料
+      const page = await fetch('/user/?action=mgr&mod=user&op=info', { credentials: 'include' }).then(r => r.text());
+      const link = new DOMParser().parseFromString(page, 'text/html').querySelector('[data-target="#userEditModal"]');
+      if (!link) throw new Error('no profile');
+      const j = await fetch(link.dataset.url, { credentials: 'include', headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.json());
+      const f = new DOMParser().parseFromString(j.data.html, 'text/html').querySelector('form');
+      const val = n => (f.querySelector(`[name="${n}"]`) || {}).value || '';
+      return { action: f.getAttribute('action'), site: val('personalSite'), intro: val('selfIntroduction'), csrf: val('anticsrf') };
+    }
+    function localSync() {
+      let av = null, dk = null;
+      try { av = localStorage.getItem(AVATAR_KEY); dk = localStorage.getItem(DARK_KEY); } catch (e) { /* ignore */ }
+      return { av, dk };
+    }
+    async function pushSync() {
+      const { av, dk } = localSync();
+      const f = await profileForm();
+      // 保留使用者自己寫的自我介紹，只換掉舊的同步資料
+      let intro = f.intro.replace(/<(div|p)>\s*FCA1\.[^<]*<\/\1>/g, '').replace(new RegExp(SYNC_RE.source, 'g'), '');
+      if (av || dk !== null) intro += `<div>FCA1.${sync.t}.${dk === null ? '-' : dk}.${av ? av.split(',')[1] : '-'}</div>`;
+      if (intro.length > 65000 || intro === f.intro) return;
+      const body = new URLSearchParams({ _fmSubmit: 'yes', formVer: '3.0', formId: 'editUser_form', personalSite: f.site, selfIntroduction: intro, anticsrf: f.csrf });
+      const r = await fetch(f.action, { method: 'POST', credentials: 'include', body, headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } });
+      const j = await r.json();
+      if (!j.ret || String(j.ret.status) !== 'true') throw new Error('save failed');
+      sync.pulled = Date.now(); saveSync();
+    }
+    async function pullSync() {
+      if (Date.now() - sync.pulled < SYNC_MS) return;
+      const f = await profileForm();
+      sync.pulled = Date.now(); saveSync();
+      const m = f.intro.replace(/<[^>]*>/g, '').match(SYNC_RE);
+      const ok = m && (m[3] === '-' || m[3].length % 4 === 0); // 被截斷的資料不要用
+      if (ok && +m[1] > sync.t) {
+        try {
+          if (m[3] === '-') localStorage.removeItem(AVATAR_KEY); else localStorage.setItem(AVATAR_KEY, 'data:image/jpeg;base64,' + m[3]);
+          if (m[2] === '-') localStorage.removeItem(DARK_KEY); else localStorage.setItem(DARK_KEY, m[2]);
+        } catch (e) { /* ignore */ }
+        sync.t = +m[1]; saveSync();
+        applyAvatar();
+        setDark(darkPref(), false);
+      } else if (ok ? +m[1] < sync.t : (localSync().av || localSync().dk !== null)) {
+        if (!sync.t) { sync.t = Date.now(); saveSync(); } // 舊版就設好的頭像，第一次上傳
+        await pushSync();
+      }
+    }
+    // 個人資訊頁上把那串同步資料藏起來
+    function hideSyncText() {
+      if (!/^\/user\/\d+\/info/.test(location.pathname)) return;
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const hits = [];
+      while (w.nextNode()) if (w.currentNode.nodeValue.includes('FCA1.')) hits.push(w.currentNode);
+      hits.forEach(n => {
+        const el = n.parentElement;
+        if (el && el.textContent.trim().startsWith('FCA1.') && !el.closest('textarea')) el.style.display = 'none';
+        else n.nodeValue = n.nodeValue.replace(new RegExp(SYNC_RE.source, 'g'), '');
+      });
+    }
+
     // 開頁時：有快取先直接顯示；快取過期才在背景（頁面載完、空閒時）更新
     function startup() {
       let c = null;
@@ -1295,7 +1376,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     }
 
     // 登入頁不載入
-    if (!location.pathname.startsWith('/index/login')) { mountNav(); mountRecentEvent(); mountAvatar(); markHomeworkList(); mountTimetable(); syncDarkUI(document.documentElement.hasAttribute('data-fca-dark')); startup(); }
+    if (!location.pathname.startsWith('/index/login')) { mountNav(); mountRecentEvent(); mountAvatar(); markHomeworkList(); mountTimetable(); syncDarkUI(document.documentElement.hasAttribute('data-fca-dark')); startup(); hideSyncText(); whenIdle(() => pullSync().catch(() => {})); }
     else host.remove();
   }
 
