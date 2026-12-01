@@ -13,11 +13,13 @@ A-1. 安裝 Tampermonkey 擴充功能：
 - Chrome：<https://chromewebstore.google.com/detail/dhdgffkkebhmkfjojejmpbldmpobfkfo>
 - Edge：<https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd>
 
-A-2. 打開下面的網址，Tampermonkey 會跳出安裝畫面，按「安裝」：
+A-2. 開啟 Tampermonkey 的「允許使用者指令碼」：到 `chrome://extensions`（Edge 是 `edge://extensions`），找到 Tampermonkey 按「詳細資料」，打開「允許使用者指令碼」（Allow User Scripts）。**沒開的話腳本不會執行**，Tampermonkey 圖示會跳出「請啟用『允許使用者腳本』」的提示。
+
+A-3. 打開下面的網址，Tampermonkey 會跳出安裝畫面，按「安裝」：
 
 <https://raw.githubusercontent.com/Creeperlol/STUST-Flipclass-Assistant/main/extension/flipclass-assistant.user.js>
 
-A-3. 打開 [FlipClass](https://flipclass.stust.edu.tw/) 並登入。
+A-4. 打開 [FlipClass](https://flipclass.stust.edu.tw/) 並登入。
 
 腳本更新後，Tampermonkey 會自動更新。
 
