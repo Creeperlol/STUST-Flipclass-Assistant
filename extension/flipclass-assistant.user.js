@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.2.0
+// @version      2.2.1
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -68,13 +68,13 @@ ${D} ${NAV} .dropdown-menu>li>a{color:#f0f6fc!important}
 ${D} ${NAV} .dropdown-menu>li>a:is(:hover,:focus){background:#212830!important;color:#f0f6fc!important}
 ${D} ${NAV} .divider{background:#3d444d!important}
 ${D} ${NAV} :is(.navbar-collapse,.navbar-form){border-color:#30363d!important}
-${D} .fca-about a{color:#9198a1!important}
-${D} .fca-about a:hover{color:#4493f8!important}
+${D} .fca-about a{color:#d1d7e0!important}
+${D} .fca-about a:hover{color:#fff!important}
 .fca-theme:focus{outline:none}
 .fca-about{position:absolute;right:16px;top:0;list-style:none}
-.fca-about a{display:block;padding:11px 0 10px;font-size:11px;line-height:14px;text-align:right;font-weight:400;opacity:.8;
-  color:inherit;text-decoration:none}
-.fca-about a:hover{opacity:1;text-decoration:none}
+.fca-about a{display:block;padding:11px 0 10px;font-size:11px;line-height:14px;text-align:right;font-weight:500;
+  color:#e6e6e6!important;text-shadow:0 1px 2px rgba(0,0,0,.6);text-decoration:none}
+.fca-about a:hover{color:#fff!important;text-decoration:none}
 @media (max-width:1599px){.fca-about{display:none!important}}
 .fca-about-li>a{font-size:11px!important;opacity:.7}
 .fca-about-li>a:hover{opacity:1}
@@ -321,7 +321,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.2.0';
+    let VERSION = '2.2.1';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
