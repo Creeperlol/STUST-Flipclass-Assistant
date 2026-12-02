@@ -23,6 +23,8 @@ A-4. 打開 [FlipClass](https://flipclass.stust.edu.tw/) 並登入。
 
 腳本更新後，Tampermonkey 會自動更新。
 
+> 新版 Chrome 使用 Tampermonkey 時，需要到 `chrome://extensions` → Tampermonkey「詳細資料」，開啟「允許使用者指令碼」，腳本才能執行。
+
 <br>
 
 ### 方法 B：直接載入擴充功能
