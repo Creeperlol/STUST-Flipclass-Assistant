@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.2.1
+// @version      2.2.2
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -321,7 +321,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.2.1';
+    let VERSION = '2.2.2';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1125,7 +1125,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     function toggleDark(e) {
       if (e) e.preventDefault();
       setDark(!document.documentElement.hasAttribute('data-fca-dark'), true);
-      touchSync();
+      touchSync('dark');
     }
     function syncDarkUI(on) {
       host.classList.toggle('dark', on);
@@ -1205,7 +1205,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
       try { localStorage.setItem(AVATAR_KEY, url); } catch (e) { alert(e); }
       closeCrop();
       applyAvatar();
-      touchSync();
+      touchSync('avatar');
     }
     (function wireCrop() {
       const stage = $('.stage');
@@ -1279,7 +1279,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
           e.preventDefault(); e.stopPropagation();
           try { localStorage.removeItem(AVATAR_KEY); } catch (err) { /* ignore */ }
           applyAvatar();
-          touchSync();
+          touchSync('avatar');
         });
         wrap.append(cam, reset);
         const show = v => wrap.querySelectorAll('.fca-av').forEach(b => { b.style.opacity = v; });
@@ -1294,18 +1294,31 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
 
     // ---------- 跨電腦同步：頭像和夜間模式存在 FlipClass 個人資訊的「自我介紹」 ----------
     // FlipClass 沒有頭像欄位，自我介紹是唯一能存東西的地方（純文字，最多 65535 字）。
-    // 格式：FCA1.<修改時間>.<夜間 1/0/->.<頭像 JPEG base64 或 ->，時間比較新的那邊為準。
+    // 格式：FCA2.<夜間修改時間>.<夜間 1/0/->.<頭像修改時間>.<頭像 JPEG base64 或 ->
+    // 頭像和夜間模式各自比時間、新的為準，這樣在 B 電腦切夜間模式不會把 A 電腦設的頭像蓋掉。
     const SYNC_KEY = 'fca-sync-v1';
-    const SYNC_MS = 10 * 60 * 1000;
-    const SYNC_RE = /FCA1\.(\d+)\.([01-])\.([A-Za-z0-9+/=]+|-)/;
-    let sync = { t: 0, pulled: 0 };
+    const SYNC_MS = 2 * 60 * 1000;
+    const SYNC_RE = /FCA2\.(\d+)\.([01-])\.(\d+)\.([A-Za-z0-9+/=]+|-)/;
+    const SYNC_OLD = /FCA1\.(\d+)\.([01-])\.([A-Za-z0-9+/=]+|-)/; // v2.2.0 的舊格式
+    const SYNC_ANY = /FCA[12]\.[0-9A-Za-z+/=.-]+/g;
+    let sync = { td: 0, ta: 0, pulled: 0 };
     try { sync = { ...sync, ...JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') }; } catch (e) { /* ignore */ }
     const saveSync = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) { /* ignore */ } };
+    function localSync() {
+      let av = null, dk = null;
+      try { av = localStorage.getItem(AVATAR_KEY); dk = localStorage.getItem(DARK_KEY); } catch (e) { /* ignore */ }
+      return { av, dk };
+    }
+    if (sync.t) { // 舊版只有一個時間：真的有設定的那項才沿用，沒設定的不算數
+      const { av, dk } = localSync();
+      sync.ta = av ? sync.t : 0; sync.td = dk !== null ? sync.t : 0;
+      delete sync.t; saveSync();
+    }
     let pushTimer = 0;
-    function touchSync() {
-      sync.t = Date.now(); saveSync();
+    function touchSync(what) {
+      sync[what === 'dark' ? 'td' : 'ta'] = Date.now(); saveSync();
       clearTimeout(pushTimer);
-      pushTimer = setTimeout(() => pushSync().catch(() => {}), 1500);
+      pushTimer = setTimeout(() => syncNow(true).catch(() => {}), 1500);
     }
     async function profileForm() {
       // 一律從「我的個人資訊」轉址進去，確保改的是自己的資料
@@ -1317,53 +1330,61 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
       const val = n => (f.querySelector(`[name="${n}"]`) || {}).value || '';
       return { action: f.getAttribute('action'), site: val('personalSite'), intro: val('selfIntroduction'), csrf: val('anticsrf') };
     }
-    function localSync() {
-      let av = null, dk = null;
-      try { av = localStorage.getItem(AVATAR_KEY); dk = localStorage.getItem(DARK_KEY); } catch (e) { /* ignore */ }
-      return { av, dk };
+    function parseRemote(intro) {
+      const text = intro.replace(/<[^>]*>/g, '');
+      const fine = s => s === '-' || s.length % 4 === 0; // 被截斷的頭像不要用
+      let m = text.match(SYNC_RE);
+      if (m) return { td: +m[1], dk: m[2], ta: fine(m[4]) ? +m[3] : 0, av: m[4] };
+      m = text.match(SYNC_OLD);
+      // 舊格式的「-」可能是別台電腦沒設定就蓋上去的，當成沒資料
+      if (m) return { td: m[2] === '-' ? 0 : +m[1], dk: m[2], ta: m[3] === '-' || !fine(m[3]) ? 0 : +m[1], av: m[3] };
+      return { td: 0, dk: '-', ta: 0, av: '-' };
     }
-    async function pushSync() {
+    // 讀雲端 → 每一項比時間、新的蓋舊的 → 本機有比較新的就寫回去
+    async function syncNow(force) {
+      if (!force && Date.now() - sync.pulled < SYNC_MS) return;
+      const f = await profileForm();
+      sync.pulled = Date.now(); saveSync();
+      const r = parseRemote(f.intro);
+      let changed = false;
+      try {
+        if (r.ta > sync.ta) {
+          if (r.av === '-') localStorage.removeItem(AVATAR_KEY); else localStorage.setItem(AVATAR_KEY, 'data:image/jpeg;base64,' + r.av);
+          sync.ta = r.ta; changed = true;
+        }
+        if (r.td > sync.td) {
+          if (r.dk === '-') localStorage.removeItem(DARK_KEY); else localStorage.setItem(DARK_KEY, r.dk);
+          sync.td = r.td; changed = true;
+        }
+      } catch (e) { /* ignore */ }
+      saveSync();
+      if (changed) { applyAvatar(); setDark(darkPref(), false); }
       const { av, dk } = localSync();
-      const f = await profileForm();
+      // 本機舊版就設好、還沒上傳過的，補一個時間
+      if (!sync.ta && av && !r.ta) sync.ta = Date.now();
+      if (!sync.td && dk !== null && !r.td) sync.td = Date.now();
+      saveSync();
+      if (sync.ta <= r.ta && sync.td <= r.td && /FCA2\./.test(f.intro)) return; // 雲端已經是最新的
+      if (!sync.ta && !sync.td) return;
       // 保留使用者自己寫的自我介紹，只換掉舊的同步資料
-      let intro = f.intro.replace(/<(div|p)>\s*FCA1\.[^<]*<\/\1>/g, '').replace(new RegExp(SYNC_RE.source, 'g'), '');
-      if (av || dk !== null) intro += `<div>FCA1.${sync.t}.${dk === null ? '-' : dk}.${av ? av.split(',')[1] : '-'}</div>`;
-      if (intro.length > 65000 || intro === f.intro) return;
+      let intro = f.intro.replace(/<(div|p)>\s*FCA[12]\.[^<]*<\/\1>/g, '').replace(SYNC_ANY, '');
+      intro += `<div>FCA2.${sync.td}.${dk === null ? '-' : dk}.${sync.ta}.${av ? av.split(',')[1] : '-'}</div>`;
+      if (intro.length > 65000) return;
       const body = new URLSearchParams({ _fmSubmit: 'yes', formVer: '3.0', formId: 'editUser_form', personalSite: f.site, selfIntroduction: intro, anticsrf: f.csrf });
-      const r = await fetch(f.action, { method: 'POST', credentials: 'include', body, headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } });
-      const j = await r.json();
+      const res = await fetch(f.action, { method: 'POST', credentials: 'include', body, headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } });
+      const j = await res.json();
       if (!j.ret || String(j.ret.status) !== 'true') throw new Error('save failed');
-      sync.pulled = Date.now(); saveSync();
-    }
-    async function pullSync() {
-      if (Date.now() - sync.pulled < SYNC_MS) return;
-      const f = await profileForm();
-      sync.pulled = Date.now(); saveSync();
-      const m = f.intro.replace(/<[^>]*>/g, '').match(SYNC_RE);
-      const ok = m && (m[3] === '-' || m[3].length % 4 === 0); // 被截斷的資料不要用
-      if (ok && +m[1] > sync.t) {
-        try {
-          if (m[3] === '-') localStorage.removeItem(AVATAR_KEY); else localStorage.setItem(AVATAR_KEY, 'data:image/jpeg;base64,' + m[3]);
-          if (m[2] === '-') localStorage.removeItem(DARK_KEY); else localStorage.setItem(DARK_KEY, m[2]);
-        } catch (e) { /* ignore */ }
-        sync.t = +m[1]; saveSync();
-        applyAvatar();
-        setDark(darkPref(), false);
-      } else if (ok ? +m[1] < sync.t : (localSync().av || localSync().dk !== null)) {
-        if (!sync.t) { sync.t = Date.now(); saveSync(); } // 舊版就設好的頭像，第一次上傳
-        await pushSync();
-      }
     }
     // 個人資訊頁上把那串同步資料藏起來
     function hideSyncText() {
       if (!/^\/user\/\d+\/info/.test(location.pathname)) return;
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const hits = [];
-      while (w.nextNode()) if (w.currentNode.nodeValue.includes('FCA1.')) hits.push(w.currentNode);
+      while (w.nextNode()) if (/FCA[12]\./.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
       hits.forEach(n => {
         const el = n.parentElement;
-        if (el && el.textContent.trim().startsWith('FCA1.') && !el.closest('textarea')) el.style.display = 'none';
-        else n.nodeValue = n.nodeValue.replace(new RegExp(SYNC_RE.source, 'g'), '');
+        if (el && /^FCA[12]\./.test(el.textContent.trim()) && !el.closest('textarea')) el.style.display = 'none';
+        else n.nodeValue = n.nodeValue.replace(SYNC_ANY, '');
       });
     }
 
@@ -1376,7 +1397,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     }
 
     // 登入頁不載入
-    if (!location.pathname.startsWith('/index/login')) { mountNav(); mountRecentEvent(); mountAvatar(); markHomeworkList(); mountTimetable(); syncDarkUI(document.documentElement.hasAttribute('data-fca-dark')); startup(); hideSyncText(); whenIdle(() => pullSync().catch(() => {})); }
+    if (!location.pathname.startsWith('/index/login')) { mountNav(); mountRecentEvent(); mountAvatar(); markHomeworkList(); mountTimetable(); syncDarkUI(document.documentElement.hasAttribute('data-fca-dark')); startup(); hideSyncText(); whenIdle(() => syncNow().catch(() => {})); }
     else host.remove();
   }
 
