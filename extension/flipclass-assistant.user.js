@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.2.2
+// @version      2.2.3
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -314,6 +314,29 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
   // 其他分頁、或網站彈窗裡的內嵌頁面切換日夜時，這裡也跟著換
   window.addEventListener('storage', e => { if (e.key === DARK_KEY) setDark(e.newValue === '1', false); });
 
+  // 網站的文字編輯器（繳交作業、討論、自我介紹…）的輸入區是用 document.write 產生的 iframe，
+  // 插件跑不進去，只能從外面把夜間配色塞進它的 document
+  const RTE_CSS = 'html,body{background:#0d1117!important;color:#d1d7e0!important;caret-color:#f0f6fc}' +
+    'a{color:#4493f8!important}table,td,th{border-color:#3d444d!important}::selection{background:#1f6feb66}';
+  function darkRte() {
+    const on = document.documentElement.hasAttribute('data-fca-dark');
+    document.querySelectorAll('iframe.rte-editable').forEach(f => {
+      let d = null;
+      try { d = f.contentDocument; } catch (e) { /* 跨網域就算了 */ }
+      if (!d || !d.documentElement) return;
+      const st = d.getElementById('fca-rte-dark');
+      if (on && !st) {
+        const s = d.createElement('style');
+        s.id = 'fca-rte-dark';
+        s.textContent = RTE_CSS;
+        (d.head || d.documentElement).appendChild(s);
+      } else if (!on && st) st.remove();
+    });
+  }
+  darkHooks.push(darkRte);
+  // 編輯器會晚一點才建立，切換原始碼模式時也會重寫 iframe，所以定時檢查（只是查一下 DOM，很輕）
+  setInterval(darkRte, 700);
+
   function main() {
     if (document.documentElement.hasAttribute('data-fca-dark')) ensureDark();
     // 網站的彈窗（例如公告）是用 iframe 載入另一個頁面：裡面只要夜間模式，不要作業按鈕和面板
@@ -321,7 +344,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.2.2';
+    let VERSION = '2.2.3';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
