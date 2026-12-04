@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.3.1
+// @version      2.3.2
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -90,6 +90,13 @@ ${D} .fca-todo{color:#d29922!important}${D} .fca-missed{color:#f85149!important}
 :root tr.fca-row-missed>td:first-child{box-shadow:inset 3px 0 #cf222e}
 ${D} tr.fca-row-todo>td{background:rgba(210,153,34,.14)!important}
 ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
+${D} .progress{background:#21262d!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)!important}
+${D} .progress .progress-bar{background-color:#1f6feb!important;color:#fff!important}
+${D} .progress .progress-bar.progress-bar-success{background-color:#238636!important}
+${D} .progress .progress-bar.progress-bar-info{background-color:#1f6feb!important}
+${D} .progress .progress-bar.progress-bar-warning{background-color:#9e6a03!important}
+${D} .progress .progress-bar.progress-bar-danger{background-color:#da3633!important}
+${D} .progress .progress-bar.progress-bar-striped,${D} .progress.progress-striped .progress-bar{background-image:linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent)!important;background-size:40px 40px!important}
 .fca-tt{text-align:left;font-size:12px;line-height:1.35;padding:4px 6px;margin:2px 0;background:rgba(212,167,44,.14);border-left:3px solid #d4a72c}
 .fca-tt a{font-weight:600}
 .fca-tt small{display:block;opacity:.75;font-size:11px}
@@ -359,7 +366,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.3.1';
+    let VERSION = '2.3.2';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
