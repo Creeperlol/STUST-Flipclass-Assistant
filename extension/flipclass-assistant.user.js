@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.2.3
+// @version      2.2.4
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -344,7 +344,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.2.3';
+    let VERSION = '2.2.4';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1321,8 +1321,9 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     // 頭像和夜間模式各自比時間、新的為準，這樣在 B 電腦切夜間模式不會把 A 電腦設的頭像蓋掉。
     const SYNC_KEY = 'fca-sync-v1';
     const SYNC_MS = 2 * 60 * 1000;
-    const SYNC_RE = /FCA2\.(\d+)\.([01-])\.(\d+)\.([A-Za-z0-9+/=]+|-)/;
-    const SYNC_OLD = /FCA1\.(\d+)\.([01-])\.([A-Za-z0-9+/=]+|-)/; // v2.2.0 的舊格式
+    // base64 的「=」只會出現在最後，所以頭像抓到「=」就結束，不會把後面黏著的字吃進來
+    const SYNC_RE = /FCA2\.(\d+)\.([01-])\.(\d+)\.([A-Za-z0-9+/]+={0,2}|-)/;
+    const SYNC_OLD = /FCA1\.(\d+)\.([01-])\.([A-Za-z0-9+/]+={0,2}|-)/; // v2.2.0 的舊格式
     const SYNC_ANY = /FCA[12]\.[0-9A-Za-z+/=.-]+/g;
     let sync = { td: 0, ta: 0, pulled: 0 };
     try { sync = { ...sync, ...JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') }; } catch (e) { /* ignore */ }
@@ -1332,6 +1333,12 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
       try { av = localStorage.getItem(AVATAR_KEY); dk = localStorage.getItem(DARK_KEY); } catch (e) { /* ignore */ }
       return { av, dk };
     }
+    // v2.2.2 的解析錯誤會把後面黏著的「FCA1」吃進頭像，圖片就壞了：只留合法的 base64 部分
+    try {
+      const av0 = localStorage.getItem(AVATAR_KEY);
+      const m0 = av0 && av0.match(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}/);
+      if (m0 && m0[0] !== av0) localStorage.setItem(AVATAR_KEY, m0[0]);
+    } catch (e) { /* ignore */ }
     if (sync.t) { // 舊版只有一個時間：真的有設定的那項才沿用，沒設定的不算數
       const { av, dk } = localSync();
       sync.ta = av ? sync.t : 0; sync.td = dk !== null ? sync.t : 0;
@@ -1354,7 +1361,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
       return { action: f.getAttribute('action'), site: val('personalSite'), intro: val('selfIntroduction'), csrf: val('anticsrf') };
     }
     function parseRemote(intro) {
-      const text = intro.replace(/<[^>]*>/g, '');
+      const text = intro.replace(/<[^>]*>/g, '\n'); // 換成換行，免得兩行資料黏在一起
       const fine = s => s === '-' || s.length % 4 === 0; // 被截斷的頭像不要用
       let m = text.match(SYNC_RE);
       if (m) return { td: +m[1], dk: m[2], ta: fine(m[4]) ? +m[3] : 0, av: m[4] };
@@ -1387,11 +1394,13 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
       if (!sync.ta && av && !r.ta) sync.ta = Date.now();
       if (!sync.td && dk !== null && !r.td) sync.td = Date.now();
       saveSync();
-      if (sync.ta <= r.ta && sync.td <= r.td && /FCA2\./.test(f.intro)) return; // 雲端已經是最新的
       if (!sync.ta && !sync.td) return;
       // 保留使用者自己寫的自我介紹，只換掉舊的同步資料
+      const line = `<div>FCA2.${sync.td}.${dk === null ? '-' : dk}.${sync.ta}.${av ? av.split(',')[1] : '-'}</div>`;
       let intro = f.intro.replace(/<(div|p)>\s*FCA[12]\.[^<]*<\/\1>/g, '').replace(SYNC_ANY, '');
-      intro += `<div>FCA2.${sync.td}.${dk === null ? '-' : dk}.${sync.ta}.${av ? av.split(',')[1] : '-'}</div>`;
+      // 雲端已經剛好是這一行、也沒有其他舊資料或壞掉的資料，就不用寫
+      if (f.intro === intro + line) return;
+      intro += line;
       if (intro.length > 65000) return;
       const body = new URLSearchParams({ _fmSubmit: 'yes', formVer: '3.0', formId: 'editUser_form', personalSite: f.site, selfIntroduction: intro, anticsrf: f.csrf });
       const res = await fetch(f.action, { method: 'POST', credentials: 'include', body, headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } });
