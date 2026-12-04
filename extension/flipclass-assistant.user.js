@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.2.4
+// @version      2.3.0
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -94,6 +94,11 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
 .fca-tt a{font-weight:600}
 .fca-tt small{display:block;opacity:.75;font-size:11px}
 .fca-tt-note{margin-left:12px;font-size:12px;opacity:.8}
+li.fca-now-li{position:relative}
+li.fca-now-li .fs-imageEx{box-shadow:0 0 0 2px #2da44e;border-radius:4px}
+li.fca-next-li .fs-imageEx{box-shadow:0 0 0 2px #d4a72c;border-radius:4px}
+.fca-now{position:absolute;top:8px;left:24px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1;padding:1px 8px;box-shadow:0 1px 3px rgba(0,0,0,.35);border-radius:10px;font-size:12px;line-height:18px;font-weight:600;color:#fff;background:#2da44e}
+.fca-now.next{background:#9a6700}
 .fca-nav-urgent{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#f85149;color:#fff;
   font-size:11px;line-height:16px;text-align:center;font-weight:700;vertical-align:1px}`;
   (document.head || document.documentElement).appendChild(darkBase);
@@ -344,7 +349,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.2.4';
+    let VERSION = '2.3.0';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -462,7 +467,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     // ---------- 語言：跟著 FlipClass 右上角選的語言（English / 繁體 / 简体） ----------
     const I18N = {
       en: {
-        fab: 'Assignments', showAll: 'Show all assignments', title: 'Assignments', refresh: 'Refresh', close: 'Close', dark: 'Dark mode', light: 'Light mode', noLate: 'No late submission', dueSoon: n => `${n} due within 24 hours`, ics: 'Export to calendar (.ics)', allCourses: 'All courses', sortDue: 'Sort: deadline', sortCourse: 'Sort: course', ttNote: 'Filled in from course syllabi (only shown in this browser)', ttReload: 'Reload', ttLoading: 'Loading class times…', ttFail: 'Could not load class times', avatar: 'Change photo', avatarReset: 'Reset photo', crop: 'Adjust photo', cropHint: 'Drag to move · scroll or slide to zoom', save: 'Save', cancel: 'Cancel', zoom: 'Zoom',
+        fab: 'Assignments', showAll: 'Show all assignments', title: 'Assignments', refresh: 'Refresh', close: 'Close', dark: 'Dark mode', light: 'Light mode', noLate: 'No late submission', dueSoon: n => `${n} due within 24 hours`, ics: 'Export to calendar (.ics)', allCourses: 'All courses', sortDue: 'Sort: deadline', sortCourse: 'Sort: course', ttNote: 'Filled in from course syllabi (only shown in this browser)', ttReload: 'Reload', ttLoading: 'Loading class times…', ttFail: 'Could not load class times', nowClass: 'In class', nextClass: 'Next', avatar: 'Change photo', avatarReset: 'Reset photo', crop: 'Adjust photo', cropHint: 'Drag to move · scroll or slide to zoom', save: 'Save', cancel: 'Cancel', zoom: 'Zoom',
         todo: 'To do', missed: 'Overdue', done: 'Submitted', all: 'All',
         updated: (t, n) => `Updated ${t} · ${n} total`,
         left: (d, h) => d > 0 ? `${d}d ${h}h left` : `${h}h left`,
@@ -470,7 +475,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
         noMatch: 'No matching assignments', error: 'Failed to load. Tap refresh to try again.',
       },
       'zh-TW': {
-        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
+        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', nowClass: '上課中', nextClass: '下一堂', avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
         todo: '進行中', missed: '已過期', done: '已繳交', all: '全部',
         updated: (t, n) => `更新於 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小時` : `剩 ${h} 小時`,
@@ -478,7 +483,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
         noMatch: '找不到符合的作業', error: '讀取失敗，請按重新整理再試一次',
       },
       'zh-CN': {
-        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
+        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', nowClass: '上课中', nextClass: '下一堂', avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
         todo: '进行中', missed: '已过期', done: '已缴交', all: '全部',
         updated: (t, n) => `更新于 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小时` : `剩 ${h} 小时`,
@@ -949,6 +954,68 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
         }
       };
       run(false);
+    }
+
+    // ---------- 首頁「我的課程」：正在上課的課排到最前面（沒在上課就排今天的下一堂） ----------
+    // 節次時間照「我的課表」頁的表頭（第十節表上沒有）
+    const PERIOD = {
+      1: '08:10-09:00', 2: '09:10-10:00', 3: '10:10-11:00', 4: '11:10-12:00', 5: '12:50-13:40', 6: '13:50-14:40', 7: '14:50-15:40',
+      8: '15:50-16:40', 9: '16:50-17:40', 11: '18:20-19:05', 12: '19:05-19:50', 13: '20:00-20:45', 14: '20:45-21:30'
+    };
+    const toMin = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
+    const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    function todaySpans(tt, now) {
+      // 同一門課連續的節次合成一段（中間下課 10 分鐘），早上、下午分開的就是兩段
+      const day = now.getDay() || 7;
+      const slots = tt.items.filter(x => x.day === day && PERIOD[x.p])
+        .map(x => ({ id: String(x.id), room: x.room, start: toMin(PERIOD[x.p]), end: toMin(PERIOD[x.p].slice(6)) }))
+        .sort((a, b) => a.id.localeCompare(b.id) || a.start - b.start);
+      const spans = [];
+      slots.forEach(x => {
+        const last = spans[spans.length - 1];
+        if (last && last.id === x.id && x.start - last.end <= 15) last.end = Math.max(last.end, x.end);
+        else spans.push({ ...x });
+      });
+      return spans;
+    }
+    function pinCourses(tt) {
+      const lis = [...document.querySelectorAll('li.col-md-6')].filter(li => li.querySelector('a[href^="/course/"]'));
+      if (!lis.length) return;
+      const ul = lis[0].parentElement;
+      if ([...ul.children].some(li => !lis.includes(li))) return; // 版面跟預期不同就不動
+      lis.forEach((li, i) => {
+        if (li.dataset.fcaOrder === undefined) li.dataset.fcaOrder = i;
+        li.classList.remove('fca-now-li', 'fca-next-li');
+        li.querySelectorAll('.fca-now').forEach(e => e.remove());
+      });
+      lis.sort((a, b) => a.dataset.fcaOrder - b.dataset.fcaOrder).forEach(li => ul.appendChild(li)); // 先還原原本順序
+      const d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+      const spans = todaySpans(tt, d);
+      const now = spans.filter(s => m >= s.start - 10 && m < s.end);
+      const next = now.length ? [] : spans.filter(s => s.start > m).sort((a, b) => a.start - b.start).slice(0, 1);
+      [...now, ...next].reverse().forEach(s => {
+        const li = lis.find(l => l.querySelector(`a[href="/course/${s.id}"]`));
+        if (!li) return;
+        const isNow = now.includes(s);
+        li.classList.add(isNow ? 'fca-now-li' : 'fca-next-li');
+        const b = document.createElement('span');
+        b.className = 'fca-now' + (isNow ? '' : ' next');
+        b.textContent = (isNow ? `${T.nowClass} ~${hhmm(s.end)}` : `${T.nextClass} ${hhmm(s.start)}`) + (s.room ? ` · ${s.room}` : '');
+        li.appendChild(b);
+        ul.prepend(li);
+      });
+    }
+    function mountNowCourse() {
+      if (!/^\/(dashboard\/?)?$/.test(location.pathname)) return;
+      let tt = null;
+      try { tt = JSON.parse(localStorage.getItem(TT_KEY) || 'null'); } catch (e) { /* ignore */ }
+      const go = () => { if (tt) pinCourses(tt); };
+      go();
+      setInterval(go, 60 * 1000);
+      // 還沒有課表資料（或超過一週）就在背景抓一次，跟「我的課表」共用快取
+      if (!tt || Date.now() - tt.time >= TT_MS) {
+        whenIdle(async () => { try { const t2 = await loadTimetable(true); if (t2) { tt = t2; go(); } } catch (e) { /* ignore */ } });
+      }
     }
 
     // ---------- 是否允許遲交（只查已過期的，查過就記住） ----------
@@ -1429,7 +1496,7 @@ ${D} tr.fca-row-missed>td{background:rgba(248,81,73,.11)!important}
     }
 
     // 登入頁不載入
-    if (!location.pathname.startsWith('/index/login')) { mountNav(); mountRecentEvent(); mountAvatar(); markHomeworkList(); mountTimetable(); syncDarkUI(document.documentElement.hasAttribute('data-fca-dark')); startup(); hideSyncText(); whenIdle(() => syncNow().catch(() => {})); }
+    if (!location.pathname.startsWith('/index/login')) { mountNav(); mountRecentEvent(); mountAvatar(); markHomeworkList(); mountTimetable(); mountNowCourse(); syncDarkUI(document.documentElement.hasAttribute('data-fca-dark')); startup(); hideSyncText(); whenIdle(() => syncNow().catch(() => {})); }
     else host.remove();
   }
 
