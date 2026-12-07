@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.4
+// @version      2.4.5
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -102,21 +102,40 @@ ${D} .progress .progress-bar.progress-bar-striped,${D} .progress.progress-stripe
 .fca-tt a{font-weight:600}
 .fca-tt small{display:block;opacity:.75;font-size:11px}
 .fca-tt-note{margin-left:12px;font-size:12px;opacity:.8}
-li:is(.fca-now-li,.fca-next-li) .fs-imageEx{border-radius:8px}
-li.fca-now-li .fs-imageEx{box-shadow:0 0 0 1px rgba(45,164,78,.6),0 8px 20px -8px rgba(45,164,78,.5);background:linear-gradient(90deg,rgba(45,164,78,.10),transparent 75%)}
-li.fca-next-li .fs-imageEx{box-shadow:0 0 0 1px rgba(212,167,44,.6),0 8px 20px -8px rgba(212,167,44,.45);background:linear-gradient(90deg,rgba(212,167,44,.10),transparent 75%)}
+/* 目前／下一堂課卡片：跟作業面板同一套 HUD 風格（直角、切角、斜紋、實心標籤） */
+li.fca-now-li{--fc:#35c9c1;--fc-a:rgba(53,201,193,.38);--fc-b:rgba(53,201,193,.07)}
+li.fca-next-li{--fc:#ffd23c;--fc-a:rgba(255,210,60,.38);--fc-b:rgba(255,210,60,.06)}
+li:is(.fca-now-li,.fca-next-li) .fs-imageEx{position:relative;border-radius:0!important;
+  box-shadow:inset 0 0 0 1px var(--fc-a)!important;
+  background:linear-gradient(90deg,var(--fc-b),transparent 70%)!important;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+li:is(.fca-now-li,.fca-next-li) .fs-imageEx::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;z-index:3;background:var(--fc);pointer-events:none}
+li:is(.fca-now-li,.fca-next-li) .fs-imageEx::after{z-index:3;content:"";position:absolute;right:0;top:0;width:16px;height:16px;
+  background:linear-gradient(225deg,var(--fc) 0 50%,transparent 50%);pointer-events:none}
+li:is(.fca-now-li,.fca-next-li) a.thumbnail{border-radius:0!important}
 a.fca-has-now{position:relative;overflow:hidden}
-.fca-now{position:absolute;left:4px;right:4px;bottom:4px;padding:18px 7px 0;color:#fff!important;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
-  background:linear-gradient(to top,rgba(1,4,9,.9),rgba(1,4,9,.72) 55%,rgba(1,4,9,0))}
-.fca-now .r1{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.03em}
-.fca-now .room{margin-left:auto;padding:0 5px;color:#fff!important;background:rgba(1,4,9,.55)!important;border:1px solid rgba(255,255,255,.35);border-radius:4px;font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:0}
-.fca-now .r2{display:flex;justify-content:space-between;gap:4px;margin:1px 0 6px;font-size:10.5px;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fca-now .bar{height:3px;margin:0 -8px;background:rgba(255,255,255,.18)}
-.fca-now .bar i{display:block;height:100%;background:linear-gradient(90deg,#2ea043,#56d364)}
-.fca-now .dot{flex:none;width:7px;height:7px;border-radius:50%;background:#3fb950;animation:fca-pulse 1.8s ease-out infinite}
-.fca-now.next .dot{background:#e3b341;animation:none}
-@keyframes fca-pulse{0%{box-shadow:0 0 0 0 rgba(63,185,80,.75)}70%,100%{box-shadow:0 0 0 6px rgba(63,185,80,0)}}
-@media (prefers-reduced-motion:reduce){.fca-now .dot{animation:none}}
+.fca-now{position:absolute;left:4px;right:4px;bottom:4px;padding:7px 8px 0;color:#ececec!important;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
+  background:rgba(14,15,18,.9)!important;border-top:1px solid var(--fc-a)!important;
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif;animation:fca-now-in .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes fca-now-in{from{opacity:0;transform:translateY(8px)}}
+.fca-now .r1{display:flex;align-items:center;gap:6px;min-width:0}
+.fca-now .tag,.fca-now .room{border-radius:0!important}
+.fca-now .tag{display:inline-flex;align-items:center;gap:5px;padding:1px 6px;background:var(--fc)!important;color:#111!important;border:0!important;
+  font-size:10.5px;line-height:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.fca-now .dot{flex:none;width:5px;height:5px;background:#111!important;animation:fca-blink 1.4s steps(2,start) infinite}
+.fca-now.next .dot{animation:none}
+@keyframes fca-blink{50%{opacity:0}}
+.fca-now .room{margin-left:auto;padding:0 5px;color:var(--fc)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--fc);
+  font-size:10.5px;line-height:15px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.fca-now .r2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:6px;margin:5px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fca-now .t{font-size:10.5px;color:#8c8f96;letter-spacing:.5px}
+.fca-now .t b{font-size:15px;font-weight:700;color:#ececec;letter-spacing:.5px}
+.fca-now .cd{font-size:11px;font-weight:700;color:var(--fc);letter-spacing:.6px}
+.fca-now .bar{height:4px;margin:0 -8px;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 5px)!important}
+.fca-now .bar i{display:block;height:100%;background:var(--fc)!important;box-shadow:0 0 8px var(--fc);transform-origin:left;animation:fca-bar .8s cubic-bezier(.22,1,.36,1) .15s both}
+@keyframes fca-bar{from{transform:scaleX(0)}}
+.fca-now.still,.fca-now.still .bar i{animation:none}
+@media (prefers-reduced-motion:reduce){.fca-now,.fca-now .dot,.fca-now .bar i{animation:none}}
 .fca-nav-urgent{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#f85149;color:#fff;
   font-size:11px;line-height:16px;text-align:center;font-weight:700;vertical-align:1px}`;
   (document.head || document.documentElement).appendChild(darkBase);
@@ -367,7 +386,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.4';
+    let VERSION = '2.4.5';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1044,6 +1063,7 @@ a.fca-has-now{position:relative;overflow:hidden}
       });
       return spans;
     }
+    let pinShown = new Set(); // 每分鐘重畫時，已經顯示過的卡片不再播進場動畫
     function pinCourses(tt) {
       const lis = [...document.querySelectorAll('li.col-md-6')].filter(li => li.querySelector('a[href^="/course/"]'));
       if (!lis.length) return;
@@ -1059,6 +1079,7 @@ a.fca-has-now{position:relative;overflow:hidden}
       const spans = todaySpans(tt, d);
       const now = spans.filter(s => m >= s.start - 10 && m < s.end);
       const next = now.length ? [] : spans.filter(s => s.start > m).sort((a, b) => a.start - b.start).slice(0, 1);
+      const shownNow = new Set();
       [...now, ...next].reverse().forEach(s => {
         const li = lis.find(l => l.querySelector(`a[href="/course/${s.id}"]`));
         if (!li) return;
@@ -1071,14 +1092,17 @@ a.fca-has-now{position:relative;overflow:hidden}
         const pct = started ? Math.min(100, Math.round((m - s.start) / (s.end - s.start) * 100)) : 0;
         const right = started ? T.minsLeft(T.dur(s.end - m)) : T.minsLater(T.dur(s.start - m));
         const b = document.createElement('div');
-        b.className = 'fca-now' + (isNow ? '' : ' next');
-        b.innerHTML = `<div class="r1"><span class="dot"></span><span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
+        const key = `${s.id}|${isNow}`;
+        b.className = 'fca-now' + (isNow ? '' : ' next') + (pinShown.has(key) ? ' still' : '');
+        shownNow.add(key);
+        b.innerHTML = `<div class="r1"><span class="tag"><span class="dot"></span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
           (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '</div>' +
-          `<div class="r2"><span>${hhmm(s.start)}–${hhmm(s.end)}</span><span>${esc(right)}</span></div>` +
-          (isNow ? `<div class="bar"><i style="width:${pct}%"></i></div>` : '');
+          `<div class="r2"><span class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</span><span class="cd">${esc(right)}</span></div>` +
+          `<div class="bar">${isNow ? `<i style="width:${pct}%"></i>` : ''}</div>`;
         th.appendChild(b);
         ul.prepend(li);
       });
+      pinShown = shownNow;
     }
     function mountNowCourse() {
       if (!/^\/(dashboard\/?)?$/.test(location.pathname)) return;
