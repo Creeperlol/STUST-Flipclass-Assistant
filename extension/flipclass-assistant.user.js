@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.8
+// @version      2.4.9
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -108,23 +108,33 @@ li.fca-next-li{--fc:#e0a800;--fc-a:rgba(224,168,0,.42);--fc-b:rgba(224,168,0,.07
 ${D} li.fca-next-li{--fc:#ffd23c;--fc-a:rgba(255,210,60,.38)}
 li.col-md-6:is(.fca-now-li,.fca-next-li){width:100%}
 /* 外框留內距，框線不會貼到標題、也包得住縮圖 */
-li:is(.fca-now-li,.fca-next-li) .fs-imageEx{position:relative;border-radius:0!important;padding:10px 12px 10px 15px!important;
+li:is(.fca-now-li,.fca-next-li) .fs-imageEx{position:relative;border-radius:0!important;padding:10px 12px 10px 15px!important;margin:0 -12px 0 -15px!important;
   box-shadow:none!important;border:0!important;
   background:linear-gradient(90deg,var(--fc-b),transparent 60%)!important;
   clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
 li:is(.fca-now-li,.fca-next-li) .fs-imageEx::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
   border:1px solid var(--fc-a);border-left:3px solid var(--fc)}
-li:is(.fca-now-li,.fca-next-li) .fs-imageEx::after{z-index:3;content:"";position:absolute;right:0;top:0;width:16px;height:16px;
-  background:linear-gradient(225deg,var(--fc) 0 50%,transparent 50%);pointer-events:none}
+/* 右上切角的斜線（跟外框同色） */
+li:is(.fca-now-li,.fca-next-li) .fs-imageEx::after{z-index:3;content:"";position:absolute;right:0;top:0;width:16px;height:16px;pointer-events:none;
+  background:linear-gradient(to top right,transparent calc(50% - 1.2px),var(--fc-a) calc(50% - 1.2px),var(--fc-a) 50%,transparent 50%)}
 li:is(.fca-now-li,.fca-next-li) a.thumbnail{border-radius:0!important;margin-bottom:0!important}
-li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:250px}
+li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:268px}
 /* 右邊資訊欄：狀態＋教室 / 倒數（大字）/ 上課時間 / 進度 */
-.fca-now{position:absolute;top:10px;right:12px;bottom:10px;width:232px;display:flex;flex-direction:column;justify-content:center;gap:3px;
-  padding:2px 22px 2px 20px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
+.fca-now{position:absolute;top:10px;right:12px;bottom:10px;width:250px;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;
+  padding:2px 26px 2px 24px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
   border-left:1px dashed var(--fc-a);
   font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif;animation:fca-now-in .45s cubic-bezier(.22,1,.36,1) both}
 @keyframes fca-now-in{from{opacity:0;transform:translateX(10px)}}
-.fca-now .r1{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:3px}
+.fca-now>*{position:relative;z-index:1}
+.fca-now .r1{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:5px}
+/* 裝飾：小標、右側斜紋條、背景大字、角落括號 */
+.fca-now .cap{font-size:9.5px;line-height:12px;font-weight:700;letter-spacing:2.2px;opacity:.5;text-transform:uppercase}
+.fca-now .wm{position:absolute;z-index:0;right:16px;bottom:-6px;font-size:46px;line-height:1;font-weight:900;letter-spacing:2px;
+  color:transparent!important;-webkit-text-stroke:1px var(--fc-a);opacity:.55;font-style:italic}
+.fca-now .strip{position:absolute;z-index:0;top:8px;bottom:8px;right:0;width:6px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 5px)!important}
+.fca-now .brk{position:absolute;z-index:0;width:8px;height:8px;border:0 solid var(--fc)}
+.fca-now .brk.a{top:4px;left:10px;border-top-width:1px;border-left-width:1px}
+.fca-now .brk.b{bottom:4px;left:10px;border-bottom-width:1px;border-left-width:1px}
 .fca-now .tag,.fca-now .room{border-radius:0!important}
 .fca-now .tag{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;background:var(--fc)!important;color:#111!important;border:0!important;
   font-size:10.5px;line-height:16px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
@@ -143,6 +153,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
 @media (max-width:560px){
   li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:0}
   .fca-now{position:relative;top:auto;right:auto;bottom:auto;width:auto;clear:both;margin-top:10px;border-left:0;border-top:1px dashed var(--fc-a);padding:10px 4px 0}
+  .fca-now .brk,.fca-now .strip{display:none}
 }
 @media (prefers-reduced-motion:reduce){.fca-now,.fca-now .dot,.fca-now .bar i{animation:none}}
 .fca-nav-urgent{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#f85149;color:#fff;
@@ -395,7 +406,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.8';
+    let VERSION = '2.4.9';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1105,9 +1116,10 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
         shownNow.add(key);
         b.innerHTML = `<div class="r1"><span class="tag"><span class="dot"></span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
           (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '</div>' +
-          `<div class="cd">${esc(right)}</div>` +
+          `<div class="cap">${isNow ? 'Remaining' : 'T-minus'}</div><div class="cd">${esc(right)}</div>` +
           `<div class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</div>` +
-          (isNow ? `<div class="bar"><i style="width:${pct}%"></i></div>` : '');
+          (isNow ? `<div class="bar"><i style="width:${pct}%"></i></div>` : '') +
+          `<span class="wm">${isNow ? 'LIVE' : 'NEXT'}</span><span class="strip"></span><span class="brk a"></span><span class="brk b"></span>`;
         box.appendChild(b);
         ul.prepend(li);
       });
