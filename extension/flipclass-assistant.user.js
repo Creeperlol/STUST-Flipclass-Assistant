@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.17
+// @version      2.4.18
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -129,16 +129,17 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
 .fca-now .r1{display:flex;align-items:center;gap:0;min-width:0;margin-top:5px}
 /* 裝飾：小標、角落括號；底部斜紋條（上課中時兼進度條） */
 .fca-now .cap{margin-top:auto;margin-bottom:-4px;font-size:9.5px;line-height:12px;font-weight:700;letter-spacing:2.2px;opacity:.5;text-transform:uppercase}
-/* 左上／左下的括號：一組三個，越後面越短越細 */
+/* 左上／左下的括號：一組三個，高度相同，越後面橫線越短、線越細 */
 .fca-now .brk{position:absolute;z-index:0;left:11px;display:flex;gap:4px}
 .fca-now .brk.a{top:7px;align-items:flex-start}
 .fca-now .brk.b{bottom:7px;align-items:flex-end}
 .fca-now .brk i{display:block;border:0 solid var(--fc)}
-.fca-now .brk i:nth-child(1){width:14px;height:14px;border-left-width:4px}
-.fca-now .brk i:nth-child(2){width:7px;height:9px;border-left-width:3px}
-.fca-now .brk i:nth-child(3){width:2px;height:5px;border-left-width:2px}
-.fca-now .brk.a i:nth-child(1){border-top-width:4px}.fca-now .brk.a i:nth-child(2){border-top-width:2px}
-.fca-now .brk.b i:nth-child(1){border-bottom-width:4px}.fca-now .brk.b i:nth-child(2){border-bottom-width:2px}
+.fca-now .brk i{height:14px}
+.fca-now .brk i:nth-child(1){width:14px;border-left-width:4px}
+.fca-now .brk i:nth-child(2){width:9px;border-left-width:3px}
+.fca-now .brk i:nth-child(3){width:5px;border-left-width:2px}
+.fca-now .brk.a i:nth-child(1){border-top-width:4px}.fca-now .brk.a i:nth-child(2){border-top-width:3px}.fca-now .brk.a i:nth-child(3){border-top-width:2px}
+.fca-now .brk.b i:nth-child(1){border-bottom-width:4px}.fca-now .brk.b i:nth-child(2){border-bottom-width:3px}.fca-now .brk.b i:nth-child(3){border-bottom-width:2px}
 .fca-now .tag,.fca-now .room{border-radius:0!important}
 /* 狀態＋教室合成一顆：外面一圈框，左半實心、右半鏤空 */
 .fca-now .pill{display:inline-flex;align-items:stretch;border:1px solid var(--fc)!important;border-radius:0!important}
@@ -413,7 +414,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.17';
+    let VERSION = '2.4.18';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
