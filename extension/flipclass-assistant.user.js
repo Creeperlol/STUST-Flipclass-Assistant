@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.7
+// @version      2.4.8
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -107,42 +107,42 @@ li.fca-now-li{--fc:#35c9c1;--fc-a:rgba(53,201,193,.4);--fc-b:rgba(53,201,193,.08
 li.fca-next-li{--fc:#e0a800;--fc-a:rgba(224,168,0,.42);--fc-b:rgba(224,168,0,.07)}
 ${D} li.fca-next-li{--fc:#ffd23c;--fc-a:rgba(255,210,60,.38)}
 li.col-md-6:is(.fca-now-li,.fca-next-li){width:100%}
-li:is(.fca-now-li,.fca-next-li) .fs-imageEx{position:relative;border-radius:0!important;
-  box-shadow:inset 0 0 0 1px var(--fc-a)!important;
+/* 外框留內距，框線不會貼到標題、也包得住縮圖 */
+li:is(.fca-now-li,.fca-next-li) .fs-imageEx{position:relative;border-radius:0!important;padding:10px 12px 10px 15px!important;
+  box-shadow:none!important;border:0!important;
   background:linear-gradient(90deg,var(--fc-b),transparent 60%)!important;
   clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
 li:is(.fca-now-li,.fca-next-li) .fs-imageEx::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
   border:1px solid var(--fc-a);border-left:3px solid var(--fc)}
 li:is(.fca-now-li,.fca-next-li) .fs-imageEx::after{z-index:3;content:"";position:absolute;right:0;top:0;width:16px;height:16px;
   background:linear-gradient(225deg,var(--fc) 0 50%,transparent 50%);pointer-events:none}
-li:is(.fca-now-li,.fca-next-li) a.thumbnail{border-radius:0!important}
-li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:236px}
-.fca-now{position:absolute;top:0;right:0;bottom:0;width:224px;display:flex;flex-direction:column;justify-content:center;gap:4px;
-  padding:8px 22px 10px 16px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
-  border-left:1px dashed var(--fc-a);background:linear-gradient(90deg,transparent,var(--fc-b))!important;
+li:is(.fca-now-li,.fca-next-li) a.thumbnail{border-radius:0!important;margin-bottom:0!important}
+li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:250px}
+/* 右邊資訊欄：狀態＋教室 / 倒數（大字）/ 上課時間 / 進度 */
+.fca-now{position:absolute;top:10px;right:12px;bottom:10px;width:232px;display:flex;flex-direction:column;justify-content:center;gap:3px;
+  padding:2px 22px 2px 20px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
+  border-left:1px dashed var(--fc-a);
   font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif;animation:fca-now-in .45s cubic-bezier(.22,1,.36,1) both}
 @keyframes fca-now-in{from{opacity:0;transform:translateX(10px)}}
-.fca-now .r1{display:flex;align-items:center;gap:6px;min-width:0}
+.fca-now .r1{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:3px}
 .fca-now .tag,.fca-now .room{border-radius:0!important}
-.fca-now .tag{display:inline-flex;align-items:center;gap:5px;padding:1px 6px;background:var(--fc)!important;color:#111!important;border:0!important;
-  font-size:10.5px;line-height:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.fca-now .tag{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;background:var(--fc)!important;color:#111!important;border:0!important;
+  font-size:10.5px;line-height:16px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
 .fca-now .dot{flex:none;width:5px;height:5px;background:#111!important;animation:fca-blink 1.4s steps(2,start) infinite}
 .fca-now.next .dot{animation:none}
 @keyframes fca-blink{50%{opacity:0}}
-.fca-now .room{margin-left:auto;padding:0 5px;color:var(--fc)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--fc);
-  font-size:10.5px;line-height:15px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
-.fca-now .r2{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fca-now .t{font-size:11px;opacity:.65;letter-spacing:.5px}
-.fca-now .t b{font-size:18px;font-weight:700;letter-spacing:.5px;opacity:1}
-.fca-now .t b,.fca-now .t{color:inherit}
-.fca-now .cd{font-size:11.5px;font-weight:700;color:var(--fc)!important;letter-spacing:.6px}
-.fca-now .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 5px)!important}
+.fca-now .room{padding:0 6px;color:var(--fc)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--fc);
+  font-size:10.5px;line-height:16px;font-weight:700;letter-spacing:.8px;white-space:nowrap}
+.fca-now .cd{font-size:20px;line-height:24px;font-weight:700;color:var(--fc)!important;letter-spacing:.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fca-now .t{font-size:12px;line-height:16px;opacity:.7;letter-spacing:.8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fca-now .t b{font-weight:700}
+.fca-now .bar{height:3px;margin-top:5px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 5px)!important}
 .fca-now .bar i{display:block;height:100%;background:var(--fc)!important;box-shadow:0 0 8px var(--fc);transform-origin:left;animation:fca-bar .8s cubic-bezier(.22,1,.36,1) .15s both}
 @keyframes fca-bar{from{transform:scaleX(0)}}
 .fca-now.still,.fca-now.still .bar i{animation:none}
 @media (max-width:560px){
   li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:0}
-  .fca-now{position:relative;width:auto;clear:both;border-left:0;border-top:1px dashed var(--fc-a);padding:8px 12px 10px 12px}
+  .fca-now{position:relative;top:auto;right:auto;bottom:auto;width:auto;clear:both;margin-top:10px;border-left:0;border-top:1px dashed var(--fc-a);padding:10px 4px 0}
 }
 @media (prefers-reduced-motion:reduce){.fca-now,.fca-now .dot,.fca-now .bar i{animation:none}}
 .fca-nav-urgent{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#f85149;color:#fff;
@@ -395,7 +395,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.7';
+    let VERSION = '2.4.8';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1105,8 +1105,9 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
         shownNow.add(key);
         b.innerHTML = `<div class="r1"><span class="tag"><span class="dot"></span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
           (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '</div>' +
-          `<div class="r2"><span class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</span><span class="cd">${esc(right)}</span></div>` +
-          `<div class="bar">${isNow ? `<i style="width:${pct}%"></i>` : ''}</div>`;
+          `<div class="cd">${esc(right)}</div>` +
+          `<div class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</div>` +
+          (isNow ? `<div class="bar"><i style="width:${pct}%"></i></div>` : '');
         box.appendChild(b);
         ul.prepend(li);
       });
