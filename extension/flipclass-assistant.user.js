@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.2
+// @version      2.4.3
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -72,6 +72,7 @@ ${D} .fca-about a{color:#d1d7e0!important}
 ${D} .fca-about a:hover{color:#fff!important}
 .fca-theme:focus{outline:none}
 .fca-about{position:absolute;right:16px;top:0;list-style:none}
+html.fca-open #page-sysbar nav{position:relative;z-index:2147483647}  html.fca-open .fs-mobile-navbar{z-index:2147483647}
 .fca-about a{display:block;padding:11px 0 10px;font-size:11px;line-height:14px;text-align:right;font-weight:500;
   color:#e6e6e6!important;text-shadow:0 1px 2px rgba(0,0,0,.6);text-decoration:none}
 .fca-about a:hover{color:#fff!important;text-decoration:none}
@@ -366,7 +367,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.2';
+    let VERSION = '2.4.3';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -558,7 +559,7 @@ a.fca-has-now{position:relative;overflow:hidden}
   .num,.stat .n,.left,.idx,.code,.meta{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 
   /* 浮動按鈕（只在沒有網站導覽列時出現） */
-  .fab{position:fixed;right:16px;bottom:16px;z-index:2147483645;border:0;border-radius:0;
+  .fab{position:fixed;right:16px;bottom:16px;z-index:2147483644;border:0;border-radius:0;
     background:var(--bg);color:var(--ink);padding:12px 18px 12px 16px;font-size:15px;font-weight:700;
     border-left:4px solid var(--acc);cursor:pointer;display:flex;gap:8px;align-items:center;transition:background .15s}
   .fab:hover{background:#26282d}
@@ -568,12 +569,12 @@ a.fca-has-now{position:relative;overflow:hidden}
   @media (max-width:991px){.fab.nm{display:none}}
 
   /* 背景遮罩 */
-  .mask{position:fixed;left:0;right:0;bottom:0;top:var(--top);z-index:2147483646;
+  .mask{position:fixed;left:0;right:0;bottom:0;top:var(--top);z-index:2147483645;
     background:rgba(8,9,11,.55);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
   :host(.open) .mask{opacity:1;pointer-events:auto}
 
   /* 右側抽屜 */
-  .drawer{position:fixed;right:0;bottom:0;top:var(--top);z-index:2147483647;width:min(640px,100vw);
+  .drawer{position:fixed;right:0;bottom:0;top:var(--top);z-index:2147483646;width:min(640px,100vw);
     background:var(--bg);color:var(--ink);display:flex;flex-direction:column;
     transform:translateX(104%);visibility:hidden;
     transition:transform .42s var(--ease),visibility 0s linear .42s}
@@ -1268,6 +1269,8 @@ a.fca-has-now{position:relative;overflow:hidden}
         document.documentElement.style.overflow = prevOverflow;
       }
       host.classList.toggle('open', open);
+      // 面板開著時把網站導覽列墊到面板上面，語言／帳號下拉選單才不會被蓋住
+      document.documentElement.classList.toggle('fca-open', open);
       if (open) setTimeout(() => $('.close').focus({ preventScroll: true }), 50);
     }
 
