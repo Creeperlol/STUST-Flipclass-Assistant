@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.5
+// @version      2.4.6
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -102,22 +102,26 @@ ${D} .progress .progress-bar.progress-bar-striped,${D} .progress.progress-stripe
 .fca-tt a{font-weight:600}
 .fca-tt small{display:block;opacity:.75;font-size:11px}
 .fca-tt-note{margin-left:12px;font-size:12px;opacity:.8}
-/* 目前／下一堂課卡片：跟作業面板同一套 HUD 風格（直角、切角、斜紋、實心標籤） */
-li.fca-now-li{--fc:#35c9c1;--fc-a:rgba(53,201,193,.38);--fc-b:rgba(53,201,193,.07)}
-li.fca-next-li{--fc:#ffd23c;--fc-a:rgba(255,210,60,.38);--fc-b:rgba(255,210,60,.06)}
+/* 目前／下一堂課卡片：整列寬的置頂卡，右邊一塊 HUD 資訊欄（不蓋到縮圖），跟作業面板同一套風格 */
+li.fca-now-li{--fc:#35c9c1;--fc-a:rgba(53,201,193,.4);--fc-b:rgba(53,201,193,.08)}
+li.fca-next-li{--fc:#e0a800;--fc-a:rgba(224,168,0,.42);--fc-b:rgba(224,168,0,.07)}
+${D} li.fca-next-li{--fc:#ffd23c;--fc-a:rgba(255,210,60,.38)}
+li.col-md-6:is(.fca-now-li,.fca-next-li){width:100%}
 li:is(.fca-now-li,.fca-next-li) .fs-imageEx{position:relative;border-radius:0!important;
   box-shadow:inset 0 0 0 1px var(--fc-a)!important;
-  background:linear-gradient(90deg,var(--fc-b),transparent 70%)!important;
+  background:linear-gradient(90deg,var(--fc-b),transparent 60%)!important;
   clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
-li:is(.fca-now-li,.fca-next-li) .fs-imageEx::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;z-index:3;background:var(--fc);pointer-events:none}
+li:is(.fca-now-li,.fca-next-li) .fs-imageEx::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  border:1px solid var(--fc-a);border-left:3px solid var(--fc)}
 li:is(.fca-now-li,.fca-next-li) .fs-imageEx::after{z-index:3;content:"";position:absolute;right:0;top:0;width:16px;height:16px;
   background:linear-gradient(225deg,var(--fc) 0 50%,transparent 50%);pointer-events:none}
 li:is(.fca-now-li,.fca-next-li) a.thumbnail{border-radius:0!important}
-a.fca-has-now{position:relative;overflow:hidden}
-.fca-now{position:absolute;left:4px;right:4px;bottom:4px;padding:7px 8px 0;color:#ececec!important;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
-  background:rgba(14,15,18,.9)!important;border-top:1px solid var(--fc-a)!important;
+li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:236px}
+.fca-now{position:absolute;top:0;right:0;bottom:0;width:224px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+  padding:8px 22px 10px 16px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
+  border-left:1px dashed var(--fc-a);background:linear-gradient(90deg,transparent,var(--fc-b))!important;
   font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif;animation:fca-now-in .45s cubic-bezier(.22,1,.36,1) both}
-@keyframes fca-now-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes fca-now-in{from{opacity:0;transform:translateX(10px)}}
 .fca-now .r1{display:flex;align-items:center;gap:6px;min-width:0}
 .fca-now .tag,.fca-now .room{border-radius:0!important}
 .fca-now .tag{display:inline-flex;align-items:center;gap:5px;padding:1px 6px;background:var(--fc)!important;color:#111!important;border:0!important;
@@ -127,14 +131,19 @@ a.fca-has-now{position:relative;overflow:hidden}
 @keyframes fca-blink{50%{opacity:0}}
 .fca-now .room{margin-left:auto;padding:0 5px;color:var(--fc)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--fc);
   font-size:10.5px;line-height:15px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
-.fca-now .r2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:6px;margin:5px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fca-now .t{font-size:10.5px;color:#8c8f96;letter-spacing:.5px}
-.fca-now .t b{font-size:15px;font-weight:700;color:#ececec;letter-spacing:.5px}
-.fca-now .cd{font-size:11px;font-weight:700;color:var(--fc);letter-spacing:.6px}
-.fca-now .bar{height:4px;margin:0 -8px;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 5px)!important}
+.fca-now .r2{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fca-now .t{font-size:11px;opacity:.65;letter-spacing:.5px}
+.fca-now .t b{font-size:18px;font-weight:700;letter-spacing:.5px;opacity:1}
+.fca-now .t b,.fca-now .t{color:inherit}
+.fca-now .cd{font-size:11.5px;font-weight:700;color:var(--fc)!important;letter-spacing:.6px}
+.fca-now .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 5px)!important}
 .fca-now .bar i{display:block;height:100%;background:var(--fc)!important;box-shadow:0 0 8px var(--fc);transform-origin:left;animation:fca-bar .8s cubic-bezier(.22,1,.36,1) .15s both}
 @keyframes fca-bar{from{transform:scaleX(0)}}
 .fca-now.still,.fca-now.still .bar i{animation:none}
+@media (max-width:560px){
+  li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:0}
+  .fca-now{position:relative;width:auto;clear:both;border-left:0;border-top:1px dashed var(--fc-a);padding:8px 12px 10px 12px}
+}
 @media (prefers-reduced-motion:reduce){.fca-now,.fca-now .dot,.fca-now .bar i{animation:none}}
 .fca-nav-urgent{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#f85149;color:#fff;
   font-size:11px;line-height:16px;text-align:center;font-weight:700;vertical-align:1px}`;
@@ -386,7 +395,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.5';
+    let VERSION = '2.4.6';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -512,7 +521,7 @@ a.fca-has-now{position:relative;overflow:hidden}
         noMatch: 'No matching assignments', error: 'Failed to load. Tap refresh to try again.',
       },
       'zh-TW': {
-        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 顯示`, hideIgnored: '隱藏已忽略的作業', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', nowClass: '上課中', nextClass: '下一堂', dur: n => n < 60 ? `${n} 分` : `${Math.floor(n / 60)} 時${n % 60 ? ` ${n % 60} 分` : ''}`, minsLeft: d => `剩 ${d}`, minsLater: d => `${d}後`, avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
+        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 顯示`, hideIgnored: '隱藏已忽略的作業', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', nowClass: '上課中', nextClass: '下一堂', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => `剩 ${d}`, minsLater: d => `${d} 後`, avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
         todo: '進行中', missed: '已過期', done: '已繳交', all: '全部',
         updated: (t, n) => `更新於 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小時` : `剩 ${h} 小時`,
@@ -520,7 +529,7 @@ a.fca-has-now{position:relative;overflow:hidden}
         noMatch: '找不到符合的作業', error: '讀取失敗，請按重新整理再試一次',
       },
       'zh-CN': {
-        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 显示`, hideIgnored: '隐藏已忽略的作业', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', nowClass: '上课中', nextClass: '下一堂', dur: n => n < 60 ? `${n} 分` : `${Math.floor(n / 60)} 时${n % 60 ? ` ${n % 60} 分` : ''}`, minsLeft: d => `剩 ${d}`, minsLater: d => `${d}后`, avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
+        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 显示`, hideIgnored: '隐藏已忽略的作业', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', nowClass: '上课中', nextClass: '下一堂', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => `剩 ${d}`, minsLater: d => `${d} 后`, avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
         todo: '进行中', missed: '已过期', done: '已缴交', all: '全部',
         updated: (t, n) => `更新于 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小时` : `剩 ${h} 小时`,
@@ -1085,9 +1094,8 @@ a.fca-has-now{position:relative;overflow:hidden}
         if (!li) return;
         const isNow = now.includes(s);
         li.classList.add(isNow ? 'fca-now-li' : 'fca-next-li');
-        // 縮圖底部疊一層漸層資訊條：狀態、教室、時間、剩幾分鐘、上課進度
-        const th = li.querySelector('a.thumbnail') || li.querySelector('a[href^="/course/"]');
-        th.classList.add('fca-has-now');
+        // 卡片右邊一欄資訊：狀態、教室、時間、剩幾分鐘、上課進度（不蓋縮圖）
+        const box = li.querySelector('.fs-imageEx') || li;
         const started = m >= s.start;
         const pct = started ? Math.min(100, Math.round((m - s.start) / (s.end - s.start) * 100)) : 0;
         const right = started ? T.minsLeft(T.dur(s.end - m)) : T.minsLater(T.dur(s.start - m));
@@ -1099,7 +1107,7 @@ a.fca-has-now{position:relative;overflow:hidden}
           (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '</div>' +
           `<div class="r2"><span class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</span><span class="cd">${esc(right)}</span></div>` +
           `<div class="bar">${isNow ? `<i style="width:${pct}%"></i>` : ''}</div>`;
-        th.appendChild(b);
+        box.appendChild(b);
         ul.prepend(li);
       });
       pinShown = shownNow;
