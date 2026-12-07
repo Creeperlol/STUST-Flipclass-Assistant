@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.10
+// @version      2.4.11
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -127,9 +127,8 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
 @keyframes fca-now-in{from{opacity:0;transform:translateX(10px)}}
 .fca-now>*{position:relative;z-index:1}
 .fca-now .r1{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:5px}
-/* 裝飾：小標、標籤列後面的斜紋（跟作業面板標頭一樣）、角落括號 */
+/* 裝飾：小標、角落括號；底部斜紋條（上課中時兼進度條） */
 .fca-now .cap{font-size:9.5px;line-height:12px;font-weight:700;letter-spacing:2.2px;opacity:.5;text-transform:uppercase}
-.fca-now .hatch{flex:1;min-width:16px;height:7px;align-self:center;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 6px)!important}
 .fca-now .brk{position:absolute;z-index:0;width:8px;height:8px;border:0 solid var(--fc)}
 .fca-now .brk.a{top:4px;left:10px;border-top-width:1px;border-left-width:1px}
 .fca-now .brk.b{bottom:4px;left:10px;border-bottom-width:1px;border-left-width:1px}
@@ -139,12 +138,12 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
 .fca-now .dot{flex:none;width:5px;height:5px;background:#111!important;animation:fca-blink 1.4s steps(2,start) infinite}
 .fca-now.next .dot{animation:none}
 @keyframes fca-blink{50%{opacity:0}}
-.fca-now .room{padding:0 6px;color:var(--fc)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--fc);
+.fca-now .room{margin-left:auto;padding:0 6px;color:var(--fc)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--fc);
   font-size:10.5px;line-height:16px;font-weight:700;letter-spacing:.8px;white-space:nowrap}
 .fca-now .cd{font-size:20px;line-height:24px;font-weight:700;color:var(--fc)!important;letter-spacing:.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fca-now .t{font-size:12px;line-height:16px;opacity:.7;letter-spacing:.8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fca-now .t b{font-weight:700}
-.fca-now .bar{height:3px;margin-top:5px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 5px)!important}
+.fca-now .bar{height:6px;margin-top:7px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 6px)!important}
 .fca-now .bar i{display:block;height:100%;background:var(--fc)!important;box-shadow:0 0 8px var(--fc);transform-origin:left;animation:fca-bar .8s cubic-bezier(.22,1,.36,1) .15s both}
 @keyframes fca-bar{from{transform:scaleX(0)}}
 .fca-now.still,.fca-now.still .bar i{animation:none}
@@ -404,7 +403,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.10';
+    let VERSION = '2.4.11';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1113,10 +1112,10 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
         b.className = 'fca-now' + (isNow ? '' : ' next') + (pinShown.has(key) ? ' still' : '');
         shownNow.add(key);
         b.innerHTML = `<div class="r1"><span class="tag"><span class="dot"></span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
-          (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '<span class="hatch"></span></div>' +
+          (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '</div>' +
           `<div class="cap">${esc(started ? T.capEnd : T.capStart)}</div><div class="cd">${esc(right)}</div>` +
           `<div class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</div>` +
-          (isNow ? `<div class="bar"><i style="width:${pct}%"></i></div>` : '') +
+          `<div class="bar">${isNow ? `<i style="width:${pct}%"></i>` : ''}</div>` +
           '<span class="brk a"></span><span class="brk b"></span>';
         box.appendChild(b);
         ul.prepend(li);
