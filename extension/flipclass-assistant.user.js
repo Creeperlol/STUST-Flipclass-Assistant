@@ -118,10 +118,10 @@ li:is(.fca-now-li,.fca-next-li) .fs-imageEx::before{content:"";position:absolute
 li:is(.fca-now-li,.fca-next-li) .fs-imageEx::after{z-index:3;content:"";position:absolute;right:0;top:0;width:16px;height:16px;pointer-events:none;
   background:linear-gradient(to top right,transparent calc(50% - 1.2px),var(--fc-a) calc(50% - 1.2px),var(--fc-a) 50%,transparent 50%)}
 li:is(.fca-now-li,.fca-next-li) a.thumbnail{border-radius:0!important;margin-bottom:0!important}
-li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:296px}
+li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:304px}
 /* 右邊資訊欄：狀態＋教室 / 倒數（大字）/ 上課時間 / 進度 */
-.fca-now{position:absolute;top:3px;right:12px;bottom:3px;width:272px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;overflow:hidden;
-  padding:7px 24px 7px 50px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
+.fca-now{position:absolute;top:3px;right:12px;bottom:3px;width:280px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;overflow:hidden;
+  padding:7px 24px 7px 58px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
   border-left:1px dashed var(--fc-a);
   font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif;animation:fca-now-in .45s cubic-bezier(.22,1,.36,1) both}
 @keyframes fca-now-in{from{opacity:0;transform:translateX(10px)}}
