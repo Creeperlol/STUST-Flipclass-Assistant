@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.1
+// @version      2.4.2
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -366,7 +366,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.1';
+    let VERSION = '2.4.2';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -484,7 +484,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     // ---------- 語言：跟著 FlipClass 右上角選的語言（English / 繁體 / 简体） ----------
     const I18N = {
       en: {
-        fab: 'Assignments', showAll: 'Show all assignments', title: 'Assignments', refresh: 'Refresh', close: 'Close', dark: 'Dark mode', light: 'Light mode', noLate: 'No late submission', ignore: 'Ignore', unignore: 'Unignore', ignored: n => `${n} ignored · Show`, hideIgnored: 'Hide ignored', dueSoon: n => `${n} due within 24 hours`, ics: 'Export to calendar (.ics)', allCourses: 'All courses', sortDue: 'Sort: deadline', sortCourse: 'Sort: course', ttNote: 'Filled in from course syllabi (only shown in this browser)', ttReload: 'Reload', ttLoading: 'Loading class times…', ttFail: 'Could not load class times', nowClass: 'In class', nextClass: 'Up next', dur: n => n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? ` ${n % 60}m` : ''}`, minsLeft: d => `${d} left`, minsLater: d => `in ${d}`, avatar: 'Change photo', avatarReset: 'Reset photo', crop: 'Adjust photo', cropHint: 'Drag to move · scroll or slide to zoom', save: 'Save', cancel: 'Cancel', zoom: 'Zoom',
+        fab: 'Assignments', showAll: 'Show all assignments', title: 'Assignments', refresh: 'Refresh', close: 'Close', dark: 'Dark mode', light: 'Light mode', noLate: 'No late submission', ignore: 'Ignore', unignore: 'Unignore', ignored: n => `${n} ignored · Show`, hideIgnored: 'Hide ignored', ignoredN: n => `${n} ignored`, dueSoon: n => `${n} due within 24 hours`, ics: 'Export to calendar (.ics)', allCourses: 'All courses', sortDue: 'Sort: deadline', sortCourse: 'Sort: course', ttNote: 'Filled in from course syllabi (only shown in this browser)', ttReload: 'Reload', ttLoading: 'Loading class times…', ttFail: 'Could not load class times', nowClass: 'In class', nextClass: 'Up next', dur: n => n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? ` ${n % 60}m` : ''}`, minsLeft: d => `${d} left`, minsLater: d => `in ${d}`, avatar: 'Change photo', avatarReset: 'Reset photo', crop: 'Adjust photo', cropHint: 'Drag to move · scroll or slide to zoom', save: 'Save', cancel: 'Cancel', zoom: 'Zoom',
         todo: 'To do', missed: 'Overdue', done: 'Submitted', all: 'All',
         updated: (t, n) => `Updated ${t} · ${n} total`,
         left: (d, h) => d > 0 ? `${d}d ${h}h left` : `${h}h left`,
@@ -492,7 +492,7 @@ a.fca-has-now{position:relative;overflow:hidden}
         noMatch: 'No matching assignments', error: 'Failed to load. Tap refresh to try again.',
       },
       'zh-TW': {
-        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 顯示`, hideIgnored: '隱藏已忽略的作業', dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', nowClass: '上課中', nextClass: '下一堂', dur: n => n < 60 ? `${n} 分` : `${Math.floor(n / 60)} 時${n % 60 ? ` ${n % 60} 分` : ''}`, minsLeft: d => `剩 ${d}`, minsLater: d => `${d}後`, avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
+        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 顯示`, hideIgnored: '隱藏已忽略的作業', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', nowClass: '上課中', nextClass: '下一堂', dur: n => n < 60 ? `${n} 分` : `${Math.floor(n / 60)} 時${n % 60 ? ` ${n % 60} 分` : ''}`, minsLeft: d => `剩 ${d}`, minsLater: d => `${d}後`, avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
         todo: '進行中', missed: '已過期', done: '已繳交', all: '全部',
         updated: (t, n) => `更新於 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小時` : `剩 ${h} 小時`,
@@ -500,7 +500,7 @@ a.fca-has-now{position:relative;overflow:hidden}
         noMatch: '找不到符合的作業', error: '讀取失敗，請按重新整理再試一次',
       },
       'zh-CN': {
-        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 显示`, hideIgnored: '隐藏已忽略的作业', dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', nowClass: '上课中', nextClass: '下一堂', dur: n => n < 60 ? `${n} 分` : `${Math.floor(n / 60)} 时${n % 60 ? ` ${n % 60} 分` : ''}`, minsLeft: d => `剩 ${d}`, minsLater: d => `${d}后`, avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
+        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 显示`, hideIgnored: '隐藏已忽略的作业', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', nowClass: '上课中', nextClass: '下一堂', dur: n => n < 60 ? `${n} 分` : `${Math.floor(n / 60)} 时${n % 60 ? ` ${n % 60} 分` : ''}`, minsLeft: d => `剩 ${d}`, minsLater: d => `${d}后`, avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
         todo: '进行中', missed: '已过期', done: '已缴交', all: '全部',
         updated: (t, n) => `更新于 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小时` : `剩 ${h} 小时`,
@@ -611,6 +611,7 @@ a.fca-has-now{position:relative;overflow:hidden}
   .stat.on::after{transform:none}
   .stat.todo{--c:var(--todo)}.stat.missed{--c:var(--missed)}.stat.done{--c:var(--done)}.stat.all{--c:var(--all)}
   .stat .n{font-size:30px;font-weight:600;line-height:1;color:var(--c)}
+  .stat .n .plus{margin-left:5px;font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--dim);vertical-align:2px}
   .stat .l{font-size:12px;color:var(--sub);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* 搜尋 */
@@ -641,17 +642,26 @@ a.fca-has-now{position:relative;overflow:hidden}
   .item.urgent::before{animation:pulse 1.4s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.35}}
   .item:hover{background:var(--panel2)}
+  .item.still{animation:none}
   @keyframes rise{from{opacity:0}to{opacity:1}}
   .top-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .idx{font-size:12px;color:var(--dim);letter-spacing:1px}
   .tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:0;white-space:nowrap;background:var(--c);color:#111}
   .item.done .tag{background:transparent;color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
   .tag.nolate{background:transparent;color:var(--missed);box-shadow:inset 0 0 0 1px var(--missed)}
-  .ign{margin-left:auto;padding:1px 9px;font-size:12px;line-height:18px;font-weight:600;color:var(--sub);cursor:pointer;
-    box-shadow:inset 0 0 0 1px var(--line2);opacity:.7;transition:opacity .15s,color .15s,box-shadow .15s}
-  .item:hover .ign,.ign:focus-visible{opacity:1}
-  .ign:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--sub)}
-  .ign:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+  /* 忽略：卡片右邊的一條，滑過展開，點下去掃過整張卡再收起 */
+  .item.can-ign{padding-right:30px}
+  .ign{position:absolute;top:0;right:0;bottom:0;width:5px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    writing-mode:vertical-rl;white-space:nowrap;font-size:12px;font-weight:700;letter-spacing:2px;cursor:pointer;
+    background:var(--line2);color:transparent;--ig:var(--sub);
+    transition:width .3s var(--ease),background .2s,color .2s}
+  .item.ignored .ign{--ig:var(--done)}
+  .item:hover .ign,.ign:focus-visible{width:20px;color:var(--sub)}
+  .ign:hover,.ign:focus-visible{width:44px!important;background:var(--ig);color:var(--panel)!important}
+  .ign:active{filter:brightness(.85)}
+  .ign:focus-visible{outline:none}
+  .item.leaving .ign{width:100%!important;background:var(--ig);color:var(--panel)!important;letter-spacing:6px;
+    transition:width .32s var(--ease),letter-spacing .32s var(--ease)}
   .item.ignored{opacity:.55}
   .item.ignored:hover{opacity:.85}
   .ign-toggle{display:block;width:100%;margin:10px 0 4px;padding:10px;border:1px dashed var(--line2);background:transparent;
@@ -750,8 +760,10 @@ a.fca-has-now{position:relative;overflow:hidden}
       return { text: T.left(d, h % 24), cls: h < 24 ? 'urgent' : h < 72 ? 'soon' : '' };
     }
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-    function skeleton() { $('.list').innerHTML = '<div class="skel"></div>'.repeat(5); }
+    function skeleton() { lastList = ''; $('.list').innerHTML = '<div class="skel"></div>'.repeat(5); }
 
+    // 已經在畫面上的卡片重畫時不再播進場動畫（背景刷新才不會整片閃一下），只有新出現的才淡入
+    let seen = new Set(), seenView = null, lastList = '';
     function render() {
       const now = Date.now();
       if (!data) return;
@@ -778,7 +790,7 @@ a.fca-has-now{position:relative;overflow:hidden}
       $('.stats').innerHTML = ['todo', 'missed', 'done', 'all'].map(k =>
         `<button class="stat ${k}${k === filter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === filter}">
            ${k === 'todo' && nUrgent ? `<span class="u" title="${esc(T.dueSoon(nUrgent))}">${nUrgent}</span>` : ''}
-           <div class="n">${n[k]}</div><div class="l">${T[k]}</div></button>`).join('');
+           <div class="n">${n[k]}${k === 'all' && ignList.length ? `<span class="plus" title="${esc(T.ignoredN(ignList.length))}">+${ignList.length}</span>` : ''}</div><div class="l">${T[k]}</div></button>`).join('');
 
       // 課程下拉選單：只列有作業的課
       const courses = [...new Set(items.map(h => h.course))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
@@ -799,23 +811,29 @@ a.fca-has-now{position:relative;overflow:hidden}
           return a.st === 'todo' ? da - db : db - da;
         });
 
-      $('.list').innerHTML = shown.length ? shown.map((h, i) => {
+      const view = [showIgn, filter, ui.course, ui.sort, q].join('|');
+      if (view !== seenView) seen = new Set();
+      let html = shown.length ? shown.map((h, i) => {
         const left = h.st === 'todo' && h.deadline ? leftInfo(h.deadline, now) : null;
         const score = h.st === 'done' && h.score && h.score !== '-' ? `<span class="score">${esc(h.score)}</span>` : '';
         const canIgn = h.ign || (h.st === 'missed' && lateOK(h) === false);
         return `
-        <a class="item ${h.st}${h.urgent ? ' urgent' : ''}${h.ign ? ' ignored' : ''}" href="${esc(h.href)}" style="animation-delay:${Math.min(i, 12) * 28}ms">
+        <a class="item ${h.st}${h.urgent ? ' urgent' : ''}${h.ign ? ' ignored' : ''}${canIgn ? ' can-ign' : ''}${seen.has(h.href) ? ' still' : ''}" href="${esc(h.href)}" style="animation-delay:${Math.min(i, 12) * 28}ms">
           <div class="top-row"><span class="idx">${String(i + 1).padStart(2, '0')}</span><span class="tag">${TG[h.st]}</span>${h.st === 'missed' && lateOK(h) === false ? `<span class="tag nolate">${T.noLate}</span>` : ''}
-            ${canIgn ? `<span class="ign" role="button" tabindex="0" data-id="${esc(hwId(h))}">${h.ign ? T.unignore : T.ignore}</span>` : ''}
             ${left ? `<span class="left ${left.cls}">${left.text}</span>` : score}</div>
+          ${canIgn ? `<span class="ign" role="button" tabindex="0" title="${h.ign ? T.unignore : T.ignore}" data-id="${esc(hwId(h))}">${h.ign ? T.unignore : T.ignore}</span>` : ''}
           <div class="title">${esc(h.title)}</div>
           <div class="sub"><span>${ICON.cal}${h.deadline ? fmt(h.deadline) : esc(h.termText)}</span>
             <span>${ICON.book}${esc(h.course)}</span></div>
         </a>`;
       }).join('') : `<div class="msg">${q ? T.noMatch : T.empty}</div>`;
       if (ignList.length && (showIgn || filter === 'missed' || filter === 'all')) {
-        $('.list').insertAdjacentHTML('beforeend', `<button type="button" class="ign-toggle">${showIgn ? T.hideIgnored : T.ignored(ignList.length)}</button>`);
+        html += `<button type="button" class="ign-toggle">${showIgn ? T.hideIgnored : T.ignored(ignList.length)}</button>`;
       }
+      // 內容完全一樣就不動 DOM
+      if (html !== lastList) { $('.list').innerHTML = html; lastList = html; }
+      seen = new Set(shown.map(h => h.href));
+      seenView = view;
     }
 
     // ---------- 作業內容頁：截止時間旁邊顯示狀態和倒數 ----------
@@ -1114,6 +1132,7 @@ a.fca-has-now{position:relative;overflow:hidden}
       try {
         data = await loadAll(force);
       } catch (e) {
+        lastList = '';
         $('.list').innerHTML = `<div class="msg">${T.error}</div>`;
         return;
       } finally {
@@ -1242,7 +1261,7 @@ a.fca-has-now{position:relative;overflow:hidden}
         syncTop();
         prevOverflow = document.documentElement.style.overflow;
         document.documentElement.style.overflow = 'hidden'; // 開著時背景頁面不捲動
-        if (data) render(); // 重新播放卡片進場動畫
+        if (data) { seenView = null; lastList = ''; render(); } // 重新播放卡片進場動畫
         // 每次打開都在背景更新一次（先顯示快取，抓完自動換新）；1 分鐘內重複開關就不重抓
         if (!data || Date.now() - data.time > 60 * 1000) refresh(true);
       } else {
@@ -1264,10 +1283,20 @@ a.fca-has-now{position:relative;overflow:hidden}
     function toggleIgnore(el) {
       const id = el.dataset.id;
       if (!id) return;
+      const item = el.closest('.item');
+      if (!item || item.classList.contains('leaving')) return;
       if (ignored[id]) delete ignored[id]; else ignored[id] = Date.now();
       saveIgnored();
       touchSync('ignore');
-      render();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !item.animate) { render(); return; }
+      // 先讓那一條掃過整張卡，再把卡片收起來，最後才重畫清單
+      item.classList.add('leaving');
+      const h = item.offsetHeight;
+      item.animate([
+        { height: h + 'px', marginTop: '8px', paddingTop: '12px', paddingBottom: '12px', opacity: 1, transform: 'none' },
+        { height: '0px', marginTop: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0, transform: 'translateX(24px)' }
+      ], { duration: 260, delay: 300, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' })
+        .finished.then(render, render);
     }
     $('.list').addEventListener('click', e => {
       const ign = e.target.closest('.ign');
