@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.3
+// @version      2.4.4
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -367,7 +367,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.3';
+    let VERSION = '2.4.4';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -612,7 +612,12 @@ a.fca-has-now{position:relative;overflow:hidden}
   .stat.on::after{transform:none}
   .stat.todo{--c:var(--todo)}.stat.missed{--c:var(--missed)}.stat.done{--c:var(--done)}.stat.all{--c:var(--all)}
   .stat .n{font-size:30px;font-weight:600;line-height:1;color:var(--c)}
-  .stat .n .plus{margin-left:5px;font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--dim);vertical-align:2px}
+  .stat .n .plus{display:inline-block;margin-left:5px;font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--dim);vertical-align:2px;
+    transition:transform .4s var(--ease),opacity .3s,filter .3s}
+  /* 滑到 All 上：+N 往左縮進數字裡，數字跳成含忽略的總數 */
+  .stat .n .num{display:inline-block;font-variant-numeric:tabular-nums;transform-origin:left bottom;transition:transform .4s var(--ease)}
+  .stat.all.merge .plus{transform:translateX(-20px) scale(.4);opacity:0;filter:blur(2px)}
+  .stat.all.merge .num{transform:scale(1.06)}
   .stat .l{font-size:12px;color:var(--sub);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* 搜尋 */
@@ -764,7 +769,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     function skeleton() { lastList = ''; $('.list').innerHTML = '<div class="skel"></div>'.repeat(5); }
 
     // 已經在畫面上的卡片重畫時不再播進場動畫（背景刷新才不會整片閃一下），只有新出現的才淡入
-    let seen = new Set(), seenView = null, lastList = '';
+    let seen = new Set(), seenView = null, lastList = '', allHot = false;
     function render() {
       const now = Date.now();
       if (!data) return;
@@ -791,7 +796,8 @@ a.fca-has-now{position:relative;overflow:hidden}
       $('.stats').innerHTML = ['todo', 'missed', 'done', 'all'].map(k =>
         `<button class="stat ${k}${k === filter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === filter}">
            ${k === 'todo' && nUrgent ? `<span class="u" title="${esc(T.dueSoon(nUrgent))}">${nUrgent}</span>` : ''}
-           <div class="n">${n[k]}${k === 'all' && ignList.length ? `<span class="plus" title="${esc(T.ignoredN(ignList.length))}">+${ignList.length}</span>` : ''}</div><div class="l">${T[k]}</div></button>`).join('');
+           <div class="n">${k === 'all' && ignList.length ? `<span class="num" data-a="${n.all}" data-b="${all.length}">${n.all}</span>` : n[k]}${k === 'all' && ignList.length ? `<span class="plus" title="${esc(T.ignoredN(ignList.length))}">+${ignList.length}</span>` : ''}</div><div class="l">${T[k]}</div></button>`).join('');
+      if (allHot) mergeAll(true, true); // 背景刷新時滑鼠還停在 All 上，就直接維持合併狀態
 
       // 課程下拉選單：只列有作業的課
       const courses = [...new Set(items.map(h => h.course))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
@@ -1278,6 +1284,29 @@ a.fca-has-now{position:relative;overflow:hidden}
     $('.close').addEventListener('click', () => setOpen(false));
     $('.mask').addEventListener('click', () => setOpen(false));
     $('.refresh').addEventListener('click', () => refresh(true));
+    // All 的 +N：滑過時合併成總數（數字用 rAF 跑上去／跑回來）
+    function mergeAll(on, instant) {
+      const st = $('.stat.all'), num = st && st.querySelector('.num[data-b]');
+      if (!num) return;
+      st.classList.toggle('merge', on);
+      const from = +num.textContent, to = +(on ? num.dataset.b : num.dataset.a);
+      cancelAnimationFrame(num._raf);
+      if (instant || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { num.textContent = to; return; }
+      const t0 = performance.now(), D = 420;
+      const step = t => {
+        const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3);
+        num.textContent = Math.round(from + (to - from) * e);
+        if (p < 1) num._raf = requestAnimationFrame(step);
+      };
+      num._raf = requestAnimationFrame(step);
+    }
+    $('.stats').addEventListener('pointerover', e => {
+      if (!allHot && e.target.closest('.stat.all')) { allHot = true; mergeAll(true); }
+    });
+    $('.stats').addEventListener('pointerout', e => {
+      const to = e.relatedTarget;
+      if (allHot && e.target.closest('.stat.all') && !(to && to.closest && to.closest('.stat.all'))) { allHot = false; mergeAll(false); }
+    });
     $('.stats').addEventListener('click', e => {
       const b = e.target.closest('button[data-f]');
       if (b && (b.dataset.f !== filter || showIgn)) { filter = b.dataset.f; showIgn = false; render(); $('.list').scrollTop = 0; }
