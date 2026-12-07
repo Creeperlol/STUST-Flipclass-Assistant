@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.18
+// @version      2.4.19
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -128,16 +128,23 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
 .fca-now>*{position:relative;z-index:1}
 .fca-now .r1{display:flex;align-items:center;gap:0;min-width:0;margin-top:5px}
 /* 裝飾：小標、角落括號；底部斜紋條（上課中時兼進度條） */
-.fca-now .cap{margin-top:auto;margin-bottom:-4px;font-size:9.5px;line-height:12px;font-weight:700;letter-spacing:2.2px;opacity:.5;text-transform:uppercase}
+.fca-now .cap{margin-top:auto;margin-bottom:-4px;padding-left:2px;font-size:9.5px;line-height:12px;font-weight:700;letter-spacing:2.2px;opacity:.5;text-transform:uppercase}
 /* 左上／左下的括號：一組三個，高度相同，越後面橫線越短、線越細 */
 .fca-now .brk{position:absolute;z-index:0;left:11px;display:flex;gap:4px}
 .fca-now .brk.a{top:7px;align-items:flex-start}
 .fca-now .brk.b{bottom:7px;align-items:flex-end}
 .fca-now .brk i{display:block;border:0 solid var(--fc)}
-.fca-now .brk i{height:14px}
-.fca-now .brk i:nth-child(1){width:14px;border-left-width:4px}
-.fca-now .brk i:nth-child(2){width:9px;border-left-width:3px}
-.fca-now .brk i:nth-child(3){width:5px;border-left-width:2px}
+.fca-now .brk i{box-sizing:border-box;height:16px}
+.fca-now .brk i:nth-child(1){width:16px;border-left-width:4px}
+.fca-now .brk i:nth-child(2){width:10px;border-left-width:3px}
+.fca-now .brk i:nth-child(3){width:6px;border-left-width:2px}
+/* 兩組括號中間：刻度尺＋小方塊＋直排小字 */
+.fca-now .deco{position:absolute;z-index:0;left:11px;top:29px;bottom:29px;width:40px;pointer-events:none}
+.fca-now .deco .rule{position:absolute;left:1px;top:0;bottom:0;width:7px;
+  background:linear-gradient(var(--fc-a),var(--fc-a)) 0 0/1px 100% no-repeat,repeating-linear-gradient(to bottom,var(--fc-a) 0 1px,transparent 1px 5px) 1px 0/6px 100% no-repeat!important}
+.fca-now .deco .sq{position:absolute;left:-1px;top:50%;width:5px;height:5px;margin-top:-3px;background:var(--fc)!important}
+.fca-now .deco b{position:absolute;left:12px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:7.5px;line-height:8px;font-weight:700;
+  letter-spacing:2px;color:var(--fc)!important;opacity:.6}
 .fca-now .brk.a i:nth-child(1){border-top-width:4px}.fca-now .brk.a i:nth-child(2){border-top-width:3px}.fca-now .brk.a i:nth-child(3){border-top-width:2px}
 .fca-now .brk.b i:nth-child(1){border-bottom-width:4px}.fca-now .brk.b i:nth-child(2){border-bottom-width:3px}.fca-now .brk.b i:nth-child(3){border-bottom-width:2px}
 .fca-now .tag,.fca-now .room{border-radius:0!important}
@@ -161,7 +168,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
 @media (max-width:560px){
   li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:0}
   .fca-now{position:relative;top:auto;right:auto;bottom:auto;width:auto;clear:both;margin-top:10px;border-left:0;border-top:1px dashed var(--fc-a);padding:10px 4px 0}
-  .fca-now .brk{display:none}
+  .fca-now .brk,.fca-now .deco{display:none}
 }
 @media (prefers-reduced-motion:reduce){.fca-now,.fca-now .dot,.fca-now .bar i{animation:none}}
 .fca-nav-urgent{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#f85149;color:#fff;
@@ -414,7 +421,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.18';
+    let VERSION = '2.4.19';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1127,7 +1134,8 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
           `<div class="cap">${esc(started ? T.capEnd : T.capStart)}</div><div class="cd">${esc(right)}</div>` +
           `<div class="r3"><span class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</span>` +
           `<span class="bar">${isNow ? `<i style="width:${pct}%"></i>` : ''}</span></div>` +
-          '<span class="brk a"><i></i><i></i><i></i></span><span class="brk b"><i></i><i></i><i></i></span>';
+          '<span class="brk a"><i></i><i></i><i></i></span><span class="brk b"><i></i><i></i><i></i></span>' +
+          '<span class="deco"><i class="rule"></i><i class="sq"></i><b>STUST</b></span>';
         box.appendChild(b);
         ul.prepend(li);
       });
