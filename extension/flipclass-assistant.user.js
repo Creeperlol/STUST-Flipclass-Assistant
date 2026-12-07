@@ -118,7 +118,7 @@ li:is(.fca-now-li,.fca-next-li) .fs-imageEx::before{content:"";position:absolute
 li:is(.fca-now-li,.fca-next-li) .fs-imageEx::after{z-index:3;content:"";position:absolute;right:0;top:0;width:16px;height:16px;pointer-events:none;
   background:linear-gradient(to top right,transparent calc(50% - 1.2px),var(--fc-a) calc(50% - 1.2px),var(--fc-a) 50%,transparent 50%)}
 li:is(.fca-now-li,.fca-next-li) a.thumbnail{border-radius:0!important;margin-bottom:0!important}
-li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:268px}
+li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:282px}
 /* 右邊資訊欄：狀態＋教室 / 倒數（大字）/ 上課時間 / 進度 */
 .fca-now{position:absolute;top:3px;right:12px;bottom:3px;width:258px;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;
   padding:10px 26px 10px 32px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
