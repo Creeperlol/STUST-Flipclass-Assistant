@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.21
+// @version      2.4.22
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -158,7 +158,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
 .fca-now .dot{flex:none;width:5px;height:5px;background:#111!important;animation:fca-blink 1.4s steps(2,start) infinite}
 .fca-now.next .dot{animation:none}
 @keyframes fca-blink{50%{opacity:0}}
-.fca-now .room{display:inline-flex;align-items:center;padding:0 8px;color:var(--fc)!important;background:transparent!important;
+.fca-now .room{display:inline-flex;align-items:center;padding:0 9px 0 6px;color:var(--fc)!important;background:transparent!important;
   font-size:10.5px;line-height:16px;font-weight:700;letter-spacing:.8px;white-space:nowrap}
 .fca-now .cd{font-size:20px;line-height:24px;font-weight:700;color:var(--fc)!important;letter-spacing:.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fca-now .t{font-size:12px;line-height:16px;opacity:.7;letter-spacing:.8px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -424,7 +424,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.21';
+    let VERSION = '2.4.22';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
