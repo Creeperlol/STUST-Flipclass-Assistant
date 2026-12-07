@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.19
+// @version      2.4.20
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -139,12 +139,15 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
 .fca-now .brk i:nth-child(2){width:10px;border-left-width:3px}
 .fca-now .brk i:nth-child(3){width:6px;border-left-width:2px}
 /* 兩組括號中間：刻度尺＋小方塊＋直排小字 */
-.fca-now .deco{position:absolute;z-index:0;left:11px;top:29px;bottom:29px;width:40px;pointer-events:none}
+.fca-now .deco{position:absolute;z-index:0;left:11px;top:50%;height:56px;margin-top:-28px;width:40px;pointer-events:none}
 .fca-now .deco .rule{position:absolute;left:1px;top:0;bottom:0;width:7px;
   background:linear-gradient(var(--fc-a),var(--fc-a)) 0 0/1px 100% no-repeat,repeating-linear-gradient(to bottom,var(--fc-a) 0 1px,transparent 1px 5px) 1px 0/6px 100% no-repeat!important}
 .fca-now .deco .sq{position:absolute;left:-1px;top:50%;width:5px;height:5px;margin-top:-3px;background:var(--fc)!important}
+.fca-now .topo{position:absolute;z-index:0;left:0;top:0;width:190px;height:80px;pointer-events:none;opacity:.22;background:var(--fc)!important;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 80' fill='none' stroke='white' stroke-width='1'%3E%3Cpath d='M0 26C18 25 26 15 46 14S76 10 96 5 140 1 190 0'/%3E%3Cpath stroke-opacity='.8' d='M0 38C22 37 32 26 56 25S92 19 112 11 150 5 190 4'/%3E%3Cpath stroke-opacity='.62' d='M0 50C24 49 40 37 66 35S102 28 122 18 160 10 190 9'/%3E%3Cpath stroke-opacity='.45' d='M0 62C28 61 50 48 76 45S112 37 132 26 168 16 190 15'/%3E%3Cpath stroke-opacity='.3' d='M0 74C32 73 60 59 86 55S122 46 142 34 174 22 190 21'/%3E%3Cpath stroke-opacity='.55' d='M30 8C40 8 46 4 58 3'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat,radial-gradient(120% 120% at 0 0,#000 45%,transparent 100%);-webkit-mask-composite:source-in;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 80' fill='none' stroke='white' stroke-width='1'%3E%3Cpath d='M0 26C18 25 26 15 46 14S76 10 96 5 140 1 190 0'/%3E%3Cpath stroke-opacity='.8' d='M0 38C22 37 32 26 56 25S92 19 112 11 150 5 190 4'/%3E%3Cpath stroke-opacity='.62' d='M0 50C24 49 40 37 66 35S102 28 122 18 160 10 190 9'/%3E%3Cpath stroke-opacity='.45' d='M0 62C28 61 50 48 76 45S112 37 132 26 168 16 190 15'/%3E%3Cpath stroke-opacity='.3' d='M0 74C32 73 60 59 86 55S122 46 142 34 174 22 190 21'/%3E%3Cpath stroke-opacity='.55' d='M30 8C40 8 46 4 58 3'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat,radial-gradient(120% 120% at 0 0,#000 45%,transparent 100%);mask-composite:intersect}
 .fca-now .deco b{position:absolute;left:12px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:7.5px;line-height:8px;font-weight:700;
-  letter-spacing:2px;color:var(--fc)!important;opacity:.6}
+  letter-spacing:1.4px;color:var(--fc)!important;opacity:.6}
 .fca-now .brk.a i:nth-child(1){border-top-width:4px}.fca-now .brk.a i:nth-child(2){border-top-width:3px}.fca-now .brk.a i:nth-child(3){border-top-width:2px}
 .fca-now .brk.b i:nth-child(1){border-bottom-width:4px}.fca-now .brk.b i:nth-child(2){border-bottom-width:3px}.fca-now .brk.b i:nth-child(3){border-bottom-width:2px}
 .fca-now .tag,.fca-now .room{border-radius:0!important}
@@ -161,14 +164,14 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
 .fca-now .t{font-size:12px;line-height:16px;opacity:.7;letter-spacing:.8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fca-now .t b{font-weight:700}
 .fca-now .r3{display:flex;align-items:center;gap:10px}
-.fca-now .bar{flex:1;min-width:20px;height:6px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 6px)!important}
+.fca-now .bar{flex:1;min-width:20px;margin-right:-14px;height:6px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 6px)!important}
 .fca-now .bar i{display:block;height:100%;background:var(--fc)!important;box-shadow:0 0 8px var(--fc);transform-origin:left;animation:fca-bar .8s cubic-bezier(.22,1,.36,1) .15s both}
 @keyframes fca-bar{from{transform:scaleX(0)}}
 .fca-now.still,.fca-now.still .bar i{animation:none}
 @media (max-width:560px){
   li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:0}
   .fca-now{position:relative;top:auto;right:auto;bottom:auto;width:auto;clear:both;margin-top:10px;border-left:0;border-top:1px dashed var(--fc-a);padding:10px 4px 0}
-  .fca-now .brk,.fca-now .deco{display:none}
+  .fca-now .brk,.fca-now .deco,.fca-now .topo{display:none}
 }
 @media (prefers-reduced-motion:reduce){.fca-now,.fca-now .dot,.fca-now .bar i{animation:none}}
 .fca-nav-urgent{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#f85149;color:#fff;
@@ -421,7 +424,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.19';
+    let VERSION = '2.4.20';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1129,13 +1132,13 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         const key = `${s.id}|${isNow}`;
         b.className = 'fca-now' + (isNow ? '' : ' next') + (pinShown.has(key) ? ' still' : '');
         shownNow.add(key);
-        b.innerHTML = `<div class="r1"><span class="pill"><span class="tag"><span class="dot"></span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
+        b.innerHTML = '<span class="topo"></span>' + `<div class="r1"><span class="pill"><span class="tag"><span class="dot"></span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
           (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '</span></div>' +
           `<div class="cap">${esc(started ? T.capEnd : T.capStart)}</div><div class="cd">${esc(right)}</div>` +
           `<div class="r3"><span class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</span>` +
           `<span class="bar">${isNow ? `<i style="width:${pct}%"></i>` : ''}</span></div>` +
           '<span class="brk a"><i></i><i></i><i></i></span><span class="brk b"><i></i><i></i><i></i></span>' +
-          '<span class="deco"><i class="rule"></i><i class="sq"></i><b>STUST</b></span>';
+          '<span class="deco"><i class="rule"></i><i class="sq"></i><b>COURSE</b></span>';
         box.appendChild(b);
         ul.prepend(li);
       });
