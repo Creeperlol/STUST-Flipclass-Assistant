@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.9
+// @version      2.4.10
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -127,11 +127,9 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
 @keyframes fca-now-in{from{opacity:0;transform:translateX(10px)}}
 .fca-now>*{position:relative;z-index:1}
 .fca-now .r1{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:5px}
-/* 裝飾：小標、右側斜紋條、背景大字、角落括號 */
+/* 裝飾：小標、標籤列後面的斜紋（跟作業面板標頭一樣）、角落括號 */
 .fca-now .cap{font-size:9.5px;line-height:12px;font-weight:700;letter-spacing:2.2px;opacity:.5;text-transform:uppercase}
-.fca-now .wm{position:absolute;z-index:0;right:16px;bottom:-6px;font-size:46px;line-height:1;font-weight:900;letter-spacing:2px;
-  color:transparent!important;-webkit-text-stroke:1px var(--fc-a);opacity:.55;font-style:italic}
-.fca-now .strip{position:absolute;z-index:0;top:8px;bottom:8px;right:0;width:6px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 5px)!important}
+.fca-now .hatch{flex:1;min-width:16px;height:7px;align-self:center;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 6px)!important}
 .fca-now .brk{position:absolute;z-index:0;width:8px;height:8px;border:0 solid var(--fc)}
 .fca-now .brk.a{top:4px;left:10px;border-top-width:1px;border-left-width:1px}
 .fca-now .brk.b{bottom:4px;left:10px;border-bottom-width:1px;border-left-width:1px}
@@ -153,7 +151,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
 @media (max-width:560px){
   li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:0}
   .fca-now{position:relative;top:auto;right:auto;bottom:auto;width:auto;clear:both;margin-top:10px;border-left:0;border-top:1px dashed var(--fc-a);padding:10px 4px 0}
-  .fca-now .brk,.fca-now .strip{display:none}
+  .fca-now .brk{display:none}
 }
 @media (prefers-reduced-motion:reduce){.fca-now,.fca-now .dot,.fca-now .bar i{animation:none}}
 .fca-nav-urgent{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#f85149;color:#fff;
@@ -406,7 +404,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.9';
+    let VERSION = '2.4.10';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -524,7 +522,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
     // ---------- 語言：跟著 FlipClass 右上角選的語言（English / 繁體 / 简体） ----------
     const I18N = {
       en: {
-        fab: 'Assignments', showAll: 'Show all assignments', title: 'Assignments', refresh: 'Refresh', close: 'Close', dark: 'Dark mode', light: 'Light mode', noLate: 'No late submission', ignore: 'Ignore', unignore: 'Unignore', ignored: n => `${n} ignored · Show`, hideIgnored: 'Hide ignored', ignoredN: n => `${n} ignored`, dueSoon: n => `${n} due within 24 hours`, ics: 'Export to calendar (.ics)', allCourses: 'All courses', sortDue: 'Sort: deadline', sortCourse: 'Sort: course', ttNote: 'Filled in from course syllabi (only shown in this browser)', ttReload: 'Reload', ttLoading: 'Loading class times…', ttFail: 'Could not load class times', nowClass: 'In class', nextClass: 'Up next', dur: n => n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? ` ${n % 60}m` : ''}`, minsLeft: d => `${d} left`, minsLater: d => `in ${d}`, avatar: 'Change photo', avatarReset: 'Reset photo', crop: 'Adjust photo', cropHint: 'Drag to move · scroll or slide to zoom', save: 'Save', cancel: 'Cancel', zoom: 'Zoom',
+        fab: 'Assignments', showAll: 'Show all assignments', title: 'Assignments', refresh: 'Refresh', close: 'Close', dark: 'Dark mode', light: 'Light mode', noLate: 'No late submission', ignore: 'Ignore', unignore: 'Unignore', ignored: n => `${n} ignored · Show`, hideIgnored: 'Hide ignored', ignoredN: n => `${n} ignored`, dueSoon: n => `${n} due within 24 hours`, ics: 'Export to calendar (.ics)', allCourses: 'All courses', sortDue: 'Sort: deadline', sortCourse: 'Sort: course', ttNote: 'Filled in from course syllabi (only shown in this browser)', ttReload: 'Reload', ttLoading: 'Loading class times…', ttFail: 'Could not load class times', nowClass: 'In class', nextClass: 'Up next', capStart: 'Starts in', capEnd: 'Ends in', dur: n => n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? ` ${n % 60}m` : ''}`, minsLeft: d => `${d} left`, minsLater: d => `in ${d}`, avatar: 'Change photo', avatarReset: 'Reset photo', crop: 'Adjust photo', cropHint: 'Drag to move · scroll or slide to zoom', save: 'Save', cancel: 'Cancel', zoom: 'Zoom',
         todo: 'To do', missed: 'Overdue', done: 'Submitted', all: 'All',
         updated: (t, n) => `Updated ${t} · ${n} total`,
         left: (d, h) => d > 0 ? `${d}d ${h}h left` : `${h}h left`,
@@ -532,7 +530,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
         noMatch: 'No matching assignments', error: 'Failed to load. Tap refresh to try again.',
       },
       'zh-TW': {
-        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 顯示`, hideIgnored: '隱藏已忽略的作業', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', nowClass: '上課中', nextClass: '下一堂', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => d, minsLater: d => d, avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
+        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 顯示`, hideIgnored: '隱藏已忽略的作業', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', nowClass: '上課中', nextClass: '下一堂', capStart: '距離上課', capEnd: '距離下課', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => d, minsLater: d => d, avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
         todo: '進行中', missed: '已過期', done: '已繳交', all: '全部',
         updated: (t, n) => `更新於 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小時` : `剩 ${h} 小時`,
@@ -540,7 +538,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
         noMatch: '找不到符合的作業', error: '讀取失敗，請按重新整理再試一次',
       },
       'zh-CN': {
-        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 显示`, hideIgnored: '隐藏已忽略的作业', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', nowClass: '上课中', nextClass: '下一堂', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => d, minsLater: d => d, avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
+        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 显示`, hideIgnored: '隐藏已忽略的作业', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', nowClass: '上课中', nextClass: '下一堂', capStart: '距离上课', capEnd: '距离下课', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => d, minsLater: d => d, avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
         todo: '进行中', missed: '已过期', done: '已缴交', all: '全部',
         updated: (t, n) => `更新于 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小时` : `剩 ${h} 小时`,
@@ -1109,17 +1107,17 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
         const box = li.querySelector('.fs-imageEx') || li;
         const started = m >= s.start;
         const pct = started ? Math.min(100, Math.round((m - s.start) / (s.end - s.start) * 100)) : 0;
-        const right = started ? T.minsLeft(T.dur(s.end - m)) : T.minsLater(T.dur(s.start - m));
+        const right = T.dur(started ? s.end - m : s.start - m);
         const b = document.createElement('div');
         const key = `${s.id}|${isNow}`;
         b.className = 'fca-now' + (isNow ? '' : ' next') + (pinShown.has(key) ? ' still' : '');
         shownNow.add(key);
         b.innerHTML = `<div class="r1"><span class="tag"><span class="dot"></span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
-          (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '</div>' +
-          `<div class="cap">${isNow ? 'Remaining' : 'T-minus'}</div><div class="cd">${esc(right)}</div>` +
+          (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '<span class="hatch"></span></div>' +
+          `<div class="cap">${esc(started ? T.capEnd : T.capStart)}</div><div class="cd">${esc(right)}</div>` +
           `<div class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</div>` +
           (isNow ? `<div class="bar"><i style="width:${pct}%"></i></div>` : '') +
-          `<span class="wm">${isNow ? 'LIVE' : 'NEXT'}</span><span class="strip"></span><span class="brk a"></span><span class="brk b"></span>`;
+          '<span class="brk a"></span><span class="brk b"></span>';
         box.appendChild(b);
         ul.prepend(li);
       });
