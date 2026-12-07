@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.16
+// @version      2.4.17
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -118,20 +118,27 @@ li:is(.fca-now-li,.fca-next-li) .fs-imageEx::before{content:"";position:absolute
 li:is(.fca-now-li,.fca-next-li) .fs-imageEx::after{z-index:3;content:"";position:absolute;right:0;top:0;width:16px;height:16px;pointer-events:none;
   background:linear-gradient(to top right,transparent calc(50% - 1.2px),var(--fc-a) calc(50% - 1.2px),var(--fc-a) 50%,transparent 50%)}
 li:is(.fca-now-li,.fca-next-li) a.thumbnail{border-radius:0!important;margin-bottom:0!important}
-li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:282px}
+li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:296px}
 /* 右邊資訊欄：狀態＋教室 / 倒數（大字）/ 上課時間 / 進度 */
-.fca-now{position:absolute;top:3px;right:12px;bottom:3px;width:258px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;overflow:hidden;
-  padding:7px 24px 7px 36px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
+.fca-now{position:absolute;top:3px;right:12px;bottom:3px;width:272px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;overflow:hidden;
+  padding:7px 24px 7px 50px;font-size:11px;line-height:15px;text-align:left;pointer-events:none;
   border-left:1px dashed var(--fc-a);
   font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif;animation:fca-now-in .45s cubic-bezier(.22,1,.36,1) both}
 @keyframes fca-now-in{from{opacity:0;transform:translateX(10px)}}
 .fca-now>*{position:relative;z-index:1}
-.fca-now .r1{display:flex;align-items:center;gap:0;min-width:0}
+.fca-now .r1{display:flex;align-items:center;gap:0;min-width:0;margin-top:5px}
 /* 裝飾：小標、角落括號；底部斜紋條（上課中時兼進度條） */
 .fca-now .cap{margin-top:auto;margin-bottom:-4px;font-size:9.5px;line-height:12px;font-weight:700;letter-spacing:2.2px;opacity:.5;text-transform:uppercase}
-.fca-now .brk{position:absolute;z-index:0;width:14px;height:14px;border:0 solid var(--fc)}
-.fca-now .brk.a{top:7px;left:11px;border-top-width:4px;border-left-width:4px}
-.fca-now .brk.b{bottom:7px;left:11px;border-bottom-width:4px;border-left-width:4px}
+/* 左上／左下的括號：一組三個，越後面越短越細 */
+.fca-now .brk{position:absolute;z-index:0;left:11px;display:flex;gap:4px}
+.fca-now .brk.a{top:7px;align-items:flex-start}
+.fca-now .brk.b{bottom:7px;align-items:flex-end}
+.fca-now .brk i{display:block;border:0 solid var(--fc)}
+.fca-now .brk i:nth-child(1){width:14px;height:14px;border-left-width:4px}
+.fca-now .brk i:nth-child(2){width:7px;height:9px;border-left-width:3px}
+.fca-now .brk i:nth-child(3){width:2px;height:5px;border-left-width:2px}
+.fca-now .brk.a i:nth-child(1){border-top-width:4px}.fca-now .brk.a i:nth-child(2){border-top-width:2px}
+.fca-now .brk.b i:nth-child(1){border-bottom-width:4px}.fca-now .brk.b i:nth-child(2){border-bottom-width:2px}
 .fca-now .tag,.fca-now .room{border-radius:0!important}
 /* 狀態＋教室合成一顆：外面一圈框，左半實心、右半鏤空 */
 .fca-now .pill{display:inline-flex;align-items:stretch;border:1px solid var(--fc)!important;border-radius:0!important}
@@ -406,7 +413,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.16';
+    let VERSION = '2.4.17';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1119,7 +1126,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
           `<div class="cap">${esc(started ? T.capEnd : T.capStart)}</div><div class="cd">${esc(right)}</div>` +
           `<div class="r3"><span class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</span>` +
           `<span class="bar">${isNow ? `<i style="width:${pct}%"></i>` : ''}</span></div>` +
-          '<span class="brk a"></span><span class="brk b"></span>';
+          '<span class="brk a"><i></i><i></i><i></i></span><span class="brk b"><i></i><i></i><i></i></span>';
         box.appendChild(b);
         ul.prepend(li);
       });
