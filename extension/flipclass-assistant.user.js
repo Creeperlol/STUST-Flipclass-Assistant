@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.0
+// @version      2.4.1
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -366,7 +366,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.0';
+    let VERSION = '2.4.1';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1266,6 +1266,7 @@ a.fca-has-now{position:relative;overflow:hidden}
       if (!id) return;
       if (ignored[id]) delete ignored[id]; else ignored[id] = Date.now();
       saveIgnored();
+      touchSync('ignore');
       render();
     }
     $('.list').addEventListener('click', e => {
@@ -1457,15 +1458,16 @@ a.fca-has-now{position:relative;overflow:hidden}
 
     // ---------- 跨電腦同步：頭像和夜間模式存在 FlipClass 個人資訊的「自我介紹」 ----------
     // FlipClass 沒有頭像欄位，自我介紹是唯一能存東西的地方（純文字，最多 65535 字）。
-    // 格式：FCA2.<夜間修改時間>.<夜間 1/0/->.<頭像修改時間>.<頭像 JPEG base64 或 ->
+    // 格式：FCA2.<夜間修改時間>.<夜間 1/0/->.<頭像修改時間>.<頭像 JPEG base64 或 ->.<忽略清單修改時間>.<忽略的作業編號,逗號分隔 或 ->
+    // （忽略清單接在最後面，舊版讀得懂前半段，不會因此出錯）
     // 頭像和夜間模式各自比時間、新的為準，這樣在 B 電腦切夜間模式不會把 A 電腦設的頭像蓋掉。
     const SYNC_KEY = 'fca-sync-v1';
     const SYNC_MS = 2 * 60 * 1000;
     // base64 的「=」只會出現在最後，所以頭像抓到「=」就結束，不會把後面黏著的字吃進來
-    const SYNC_RE = /FCA2\.(\d+)\.([01-])\.(\d+)\.([A-Za-z0-9+/]+={0,2}|-)/;
+    const SYNC_RE = /FCA2\.(\d+)\.([01-])\.(\d+)\.([A-Za-z0-9+/]+={0,2}|-)(?:\.(\d+)\.(\d+(?:,\d+)*|-))?/;
     const SYNC_OLD = /FCA1\.(\d+)\.([01-])\.([A-Za-z0-9+/]+={0,2}|-)/; // v2.2.0 的舊格式
-    const SYNC_ANY = /FCA[12]\.[0-9A-Za-z+/=.-]+/g;
-    let sync = { td: 0, ta: 0, pulled: 0 };
+    const SYNC_ANY = /FCA[12]\.[0-9A-Za-z+/=.,-]+/g;
+    let sync = { td: 0, ta: 0, ti: 0, pulled: 0 };
     try { sync = { ...sync, ...JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') }; } catch (e) { /* ignore */ }
     const saveSync = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) { /* ignore */ } };
     function localSync() {
@@ -1486,7 +1488,7 @@ a.fca-has-now{position:relative;overflow:hidden}
     }
     let pushTimer = 0;
     function touchSync(what) {
-      sync[what === 'dark' ? 'td' : 'ta'] = Date.now(); saveSync();
+      sync[{ dark: 'td', avatar: 'ta', ignore: 'ti' }[what]] = Date.now(); saveSync();
       clearTimeout(pushTimer);
       pushTimer = setTimeout(() => syncNow(true).catch(() => {}), 1500);
     }
@@ -1504,11 +1506,11 @@ a.fca-has-now{position:relative;overflow:hidden}
       const text = intro.replace(/<[^>]*>/g, '\n'); // 換成換行，免得兩行資料黏在一起
       const fine = s => s === '-' || s.length % 4 === 0; // 被截斷的頭像不要用
       let m = text.match(SYNC_RE);
-      if (m) return { td: +m[1], dk: m[2], ta: fine(m[4]) ? +m[3] : 0, av: m[4] };
+      if (m) return { td: +m[1], dk: m[2], ta: fine(m[4]) ? +m[3] : 0, av: m[4], ti: +(m[5] || 0), ig: m[6] && m[6] !== '-' ? m[6].split(',') : [] };
       m = text.match(SYNC_OLD);
       // 舊格式的「-」可能是別台電腦沒設定就蓋上去的，當成沒資料
-      if (m) return { td: m[2] === '-' ? 0 : +m[1], dk: m[2], ta: m[3] === '-' || !fine(m[3]) ? 0 : +m[1], av: m[3] };
-      return { td: 0, dk: '-', ta: 0, av: '-' };
+      if (m) return { td: m[2] === '-' ? 0 : +m[1], dk: m[2], ta: m[3] === '-' || !fine(m[3]) ? 0 : +m[1], av: m[3], ti: 0, ig: [] };
+      return { td: 0, dk: '-', ta: 0, av: '-', ti: 0, ig: [] };
     }
     // 讀雲端 → 每一項比時間、新的蓋舊的 → 本機有比較新的就寫回去
     async function syncNow(force) {
@@ -1527,16 +1529,24 @@ a.fca-has-now{position:relative;overflow:hidden}
           sync.td = r.td; changed = true;
         }
       } catch (e) { /* ignore */ }
+      if (r.ti > sync.ti) { // 忽略清單整份以比較新的為準（這樣「取消忽略」也能同步）
+        ignored = Object.fromEntries(r.ig.map(id => [id, r.ti]));
+        saveIgnored();
+        sync.ti = r.ti;
+        if (data) render();
+      }
       saveSync();
       if (changed) { applyAvatar(); setDark(darkPref(), false); }
       const { av, dk } = localSync();
       // 本機舊版就設好、還沒上傳過的，補一個時間
       if (!sync.ta && av && !r.ta) sync.ta = Date.now();
       if (!sync.td && dk !== null && !r.td) sync.td = Date.now();
+      if (!sync.ti && Object.keys(ignored).length && !r.ti) sync.ti = Date.now();
       saveSync();
-      if (!sync.ta && !sync.td) return;
+      if (!sync.ta && !sync.td && !sync.ti) return;
       // 保留使用者自己寫的自我介紹，只換掉舊的同步資料
-      const line = `<div>FCA2.${sync.td}.${dk === null ? '-' : dk}.${sync.ta}.${av ? av.split(',')[1] : '-'}</div>`;
+      const line = `<div>FCA2.${sync.td}.${dk === null ? '-' : dk}.${sync.ta}.${av ? av.split(',')[1] : '-'}` +
+        `.${sync.ti}.${Object.keys(ignored).filter(id => /^\d+$/.test(id)).join(',') || '-'}</div>`;
       let intro = f.intro.replace(/<(div|p)>\s*FCA[12]\.[^<]*<\/\1>/g, '').replace(SYNC_ANY, '');
       // 雲端已經剛好是這一行、也沒有其他舊資料或壞掉的資料，就不用寫
       if (f.intro === intro + line) return;
