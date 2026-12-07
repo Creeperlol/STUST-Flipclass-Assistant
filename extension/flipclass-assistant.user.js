@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.12
+// @version      2.4.13
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -133,12 +133,14 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
 .fca-now .brk.a{top:8px;left:12px;border-top-width:2px;border-left-width:2px}
 .fca-now .brk.b{bottom:8px;left:12px;border-bottom-width:2px;border-left-width:2px}
 .fca-now .tag,.fca-now .room{border-radius:0!important}
+/* 狀態＋教室合成一顆：外面一圈框，左半實心、右半鏤空 */
+.fca-now .pill{display:inline-flex;align-items:stretch;border:1px solid var(--fc)!important;border-radius:0!important}
 .fca-now .tag{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;background:var(--fc)!important;color:#111!important;border:0!important;
   font-size:10.5px;line-height:16px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
 .fca-now .dot{flex:none;width:5px;height:5px;background:#111!important;animation:fca-blink 1.4s steps(2,start) infinite}
 .fca-now.next .dot{animation:none}
 @keyframes fca-blink{50%{opacity:0}}
-.fca-now .room{padding:1px 6px;color:var(--fc)!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--fc);
+.fca-now .room{display:inline-flex;align-items:center;padding:0 8px;color:var(--fc)!important;background:transparent!important;
   font-size:10.5px;line-height:16px;font-weight:700;letter-spacing:.8px;white-space:nowrap}
 .fca-now .cd{font-size:20px;line-height:24px;font-weight:700;color:var(--fc)!important;letter-spacing:.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fca-now .t{font-size:12px;line-height:16px;opacity:.7;letter-spacing:.8px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -404,7 +406,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.12';
+    let VERSION = '2.4.13';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1112,8 +1114,8 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:2
         const key = `${s.id}|${isNow}`;
         b.className = 'fca-now' + (isNow ? '' : ' next') + (pinShown.has(key) ? ' still' : '');
         shownNow.add(key);
-        b.innerHTML = `<div class="r1"><span class="tag"><span class="dot"></span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
-          (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '</div>' +
+        b.innerHTML = `<div class="r1"><span class="pill"><span class="tag"><span class="dot"></span>${esc(isNow ? T.nowClass : T.nextClass)}</span>` +
+          (s.room ? `<span class="room">${esc(s.room)}</span>` : '') + '</span></div>' +
           `<div class="cap">${esc(started ? T.capEnd : T.capStart)}</div><div class="cd">${esc(right)}</div>` +
           `<div class="r3"><span class="t"><b>${hhmm(s.start)}</b> – ${hhmm(s.end)}</span>` +
           `<span class="bar">${isNow ? `<i style="width:${pct}%"></i>` : ''}</span></div>` +
