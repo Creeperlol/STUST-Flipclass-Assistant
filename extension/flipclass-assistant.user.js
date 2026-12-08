@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.25
+// @version      2.4.26
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -155,9 +155,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
 .fca-now .pill{display:inline-flex;align-items:stretch;border:1px solid var(--fc)!important;border-radius:0!important}
 .fca-now .tag{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;background:var(--fc)!important;color:#111!important;border:0!important;
   font-size:10.5px;line-height:16px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
-.fca-now .dot{flex:none;width:5px;height:5px;background:#111!important;animation:fca-blink 1.4s steps(2,start) infinite}
-.fca-now.next .dot{animation:none}
-@keyframes fca-blink{50%{opacity:0}}
+.fca-now .dot{flex:none;width:5px;height:5px;background:#111!important}
 .fca-now .room{display:inline-flex;align-items:center;padding:0 9px 0 6px;color:var(--fc)!important;background:transparent!important;
   font-size:10.5px;line-height:16px;font-weight:700;letter-spacing:.8px;white-space:nowrap}
 .fca-now .cd{font-size:20px;line-height:24px;font-weight:700;color:var(--fc)!important;letter-spacing:.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -165,7 +163,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
 .fca-now .t b{font-weight:700}
 .fca-now .r3{display:flex;align-items:center;gap:10px}
 .fca-now .bar{flex:1;min-width:20px;margin-right:-14px;height:6px;background:repeating-linear-gradient(-45deg,var(--fc-a) 0 2px,transparent 2px 6px)!important}
-.fca-now .bar i{display:block;height:100%;background:var(--fc)!important;box-shadow:0 0 8px var(--fc);transform-origin:left;animation:fca-bar .8s cubic-bezier(.22,1,.36,1) .15s both}
+.fca-now .bar i{display:block;height:100%;background:var(--fc)!important;box-shadow:0 0 3px var(--fc);transform-origin:left;animation:fca-bar .8s cubic-bezier(.22,1,.36,1) .15s both}
 @keyframes fca-bar{from{transform:scaleX(0)}}
 .fca-now.still,.fca-now.still .bar i{animation:none}
 @media (max-width:560px){
@@ -173,7 +171,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
   .fca-now{position:relative;top:auto;right:auto;bottom:auto;width:auto;clear:both;margin-top:10px;border-left:0;border-top:1px dashed var(--fc-a);padding:10px 4px 0}
   .fca-now .brk,.fca-now .deco,.fca-now .topo{display:none}
 }
-@media (prefers-reduced-motion:reduce){.fca-now,.fca-now .dot,.fca-now .bar i{animation:none}}
+@media (prefers-reduced-motion:reduce){.fca-now,.fca-now .bar i{animation:none}}
 .fca-nav-urgent{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#f85149;color:#fff;
   font-size:11px;line-height:16px;text-align:center;font-weight:700;vertical-align:1px}`;
   (document.head || document.documentElement).appendChild(darkBase);
@@ -424,7 +422,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.25';
+    let VERSION = '2.4.26';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
