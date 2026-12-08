@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.5.1
+// @version      2.5.2
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -422,7 +422,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.5.1';
+    let VERSION = '2.5.2';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -1612,6 +1612,9 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     const SYNC_ANY = /FCA[12]\.[0-9A-Za-z+/=.,-]+/g;
     let sync = { td: 0, ta: 0, ti: 0, pulled: 0 };
     try { sync = { ...sync, ...JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') }; } catch (e) { /* ignore */ }
+    // 時間在未來的同步時間戳記不可信（會讓之後的每次變更都被當成比較舊而蓋掉），當成沒有
+    const sane = t => (t > Date.now() + 5 * 60000 ? 0 : t);
+    ['td', 'ta', 'ti'].forEach(k => { sync[k] = sane(sync[k]); });
     const saveSync = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) { /* ignore */ } };
     function localSync() {
       let av = null, dk = null;
@@ -1661,6 +1664,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
       const f = await profileForm();
       sync.pulled = Date.now(); saveSync();
       const r = parseRemote(f.intro);
+      r.td = sane(r.td); r.ta = sane(r.ta); r.ti = sane(r.ti);
       let changed = false;
       try {
         if (r.ta > sync.ta) {
