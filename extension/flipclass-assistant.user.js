@@ -427,7 +427,8 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
 
-    const CACHE_KEY = 'fca-cache-v1';
+    const CACHE_KEY = 'fca-cache-v2'; // v2：多了開始時間（start）
+    try { localStorage.removeItem('fca-cache-v1'); } catch (e) { /* ignore */ }
     const CACHE_MS = 30 * 60 * 1000; // 30 分鐘內換頁不重抓（按重新整理隨時可更新）
 
     // ---------- 資料 ----------
