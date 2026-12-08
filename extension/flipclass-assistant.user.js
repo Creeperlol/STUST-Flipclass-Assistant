@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.4.26
+// @version      2.5.0
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -422,7 +422,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.4.26';
+    let VERSION = '2.5.0';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -486,11 +486,13 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         const scoreTd = submitTd && submitTd.nextElementSibling;
         const termText = termTd ? termTd.textContent.trim() : '';
         const d = inferDate(termText, now);
+        const sd = dates.length > 1 ? inferDate(dates[0].textContent, now) : null; // 有兩個日期欄時，第一個是開始時間
         out.push({
           course: course.name,
           title: a.getAttribute('title') || a.textContent.trim(),
           href: a.getAttribute('href'),
           deadline: d ? d.getTime() : null,
+          start: sd ? sd.getTime() : null,
           termText,
           submitted: !!(submitTd && submitTd.querySelector('.fa-check')),
           score: scoreTd ? scoreTd.textContent.trim() : '',
@@ -540,7 +542,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     // ---------- 語言：跟著 FlipClass 右上角選的語言（English / 繁體 / 简体） ----------
     const I18N = {
       en: {
-        fab: 'Assignments', showAll: 'Show all assignments', title: 'Assignments', refresh: 'Refresh', close: 'Close', dark: 'Dark mode', light: 'Light mode', noLate: 'No late submission', ignore: 'Ignore', unignore: 'Unignore', ignored: n => `${n} ignored · Show`, hideIgnored: 'Hide ignored', ignoredN: n => `${n} ignored`, dueSoon: n => `${n} due within 24 hours`, ics: 'Export to calendar (.ics)', allCourses: 'All courses', sortDue: 'Sort: deadline', sortCourse: 'Sort: course', ttNote: 'Filled in from course syllabi (only shown in this browser)', ttReload: 'Reload', ttLoading: 'Loading class times…', ttFail: 'Could not load class times', nowClass: 'In class', nextClass: 'Up next', capStart: 'Starts in', capEnd: 'Ends in', dur: n => n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? ` ${n % 60}m` : ''}`, minsLeft: d => `${d} left`, minsLater: d => `in ${d}`, avatar: 'Change photo', avatarReset: 'Reset photo', crop: 'Adjust photo', cropHint: 'Drag to move · scroll or slide to zoom', save: 'Save', cancel: 'Cancel', zoom: 'Zoom',
+        fab: 'Assignments', showAll: 'Show all assignments', title: 'Assignments', refresh: 'Refresh', close: 'Close', dark: 'Dark mode', light: 'Light mode', noLate: 'No late submission', ignore: 'Ignore', unignore: 'Unignore', ignored: n => `${n} ignored · Show`, hideIgnored: 'Hide ignored', ignoredN: n => `${n} ignored`, dueSoon: n => `${n} due within 24 hours`, ics: 'Export to calendar (.ics)', allCourses: 'All courses', sortDue: 'Sort: deadline', sortCourse: 'Sort: course', ttNote: 'Filled in from course syllabi (only shown in this browser)', ttReload: 'Reload', ttLoading: 'Loading class times…', ttFail: 'Could not load class times', nowClass: 'In class', nextClass: 'Up next', capStart: 'Starts in', capEnd: 'Ends in', dur: n => n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? ` ${n % 60}m` : ''}`, minsLeft: d => `${d} left`, notOpen: 'Not open yet', opensIn: (d, h, m) => `Opens in ${d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`}`, minsLater: d => `in ${d}`, avatar: 'Change photo', avatarReset: 'Reset photo', crop: 'Adjust photo', cropHint: 'Drag to move · scroll or slide to zoom', save: 'Save', cancel: 'Cancel', zoom: 'Zoom',
         todo: 'To do', missed: 'Overdue', done: 'Submitted', all: 'All',
         updated: (t, n) => `Updated ${t} · ${n} total`,
         left: (d, h) => d > 0 ? `${d}d ${h}h left` : `${h}h left`,
@@ -548,7 +550,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         noMatch: 'No matching assignments', error: 'Failed to load. Tap refresh to try again.',
       },
       'zh-TW': {
-        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 顯示`, hideIgnored: '隱藏已忽略的作業', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', nowClass: '上課中', nextClass: '下一堂', capStart: '距離上課', capEnd: '距離下課', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => d, minsLater: d => d, avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
+        fab: '作業', showAll: '所有作業', title: '作業總覽', refresh: '重新整理', close: '關閉', dark: '夜間模式', light: '日間模式', noLate: '不可遲交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 顯示`, hideIgnored: '隱藏已忽略的作業', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小時內到期`, ics: '匯出到行事曆（.ics）', allCourses: '全部課程', sortDue: '依截止日', sortCourse: '依課程', ttNote: '已從課程大綱自動填入（只顯示在這個瀏覽器）', ttReload: '重新抓取', ttLoading: '正在讀取上課時間…', ttFail: '讀取上課時間失敗', nowClass: '上課中', nextClass: '下一堂', capStart: '距離上課', capEnd: '距離下課', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => d, minsLater: d => d, notOpen: '尚未開放', opensIn: (d, h, m) => `${d > 0 ? `${d} 天 ${h} 小時` : h > 0 ? `${h} 小時 ${m} 分` : `${m} 分鐘`}後開放`, avatar: '更換頭像', avatarReset: '還原頭像', crop: '調整頭像', cropHint: '拖曳移動位置・滾輪或拉桿縮放', save: '儲存', cancel: '取消', zoom: '縮放',
         todo: '進行中', missed: '已過期', done: '已繳交', all: '全部',
         updated: (t, n) => `更新於 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小時` : `剩 ${h} 小時`,
@@ -556,7 +558,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         noMatch: '找不到符合的作業', error: '讀取失敗，請按重新整理再試一次',
       },
       'zh-CN': {
-        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 显示`, hideIgnored: '隐藏已忽略的作业', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', nowClass: '上课中', nextClass: '下一堂', capStart: '距离上课', capEnd: '距离下课', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => d, minsLater: d => d, avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
+        fab: '作业', showAll: '所有作业', title: '作业总览', refresh: '刷新', close: '关闭', dark: '夜间模式', light: '日间模式', noLate: '不可迟交', ignore: '忽略', unignore: '取消忽略', ignored: n => `已忽略 ${n} 份 · 显示`, hideIgnored: '隐藏已忽略的作业', ignoredN: n => `已忽略 ${n} 份`, dueSoon: n => `${n} 份 24 小时内到期`, ics: '导出到日历（.ics）', allCourses: '全部课程', sortDue: '按截止日', sortCourse: '按课程', ttNote: '已从课程大纲自动填入（只显示在这个浏览器）', ttReload: '重新获取', ttLoading: '正在读取上课时间…', ttFail: '读取上课时间失败', nowClass: '上课中', nextClass: '下一堂', capStart: '距离上课', capEnd: '距离下课', dur: n => n < 60 ? `${n} m` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} m` : ''}`, minsLeft: d => d, minsLater: d => d, notOpen: '尚未开放', opensIn: (d, h, m) => `${d > 0 ? `${d} 天 ${h} 小时` : h > 0 ? `${h} 小时 ${m} 分` : `${m} 分钟`}后开放`, avatar: '更换头像', avatarReset: '还原头像', crop: '调整头像', cropHint: '拖动移动位置・滚轮或拉杆缩放', save: '保存', cancel: '取消', zoom: '缩放',
         todo: '进行中', missed: '已过期', done: '已缴交', all: '全部',
         updated: (t, n) => `更新于 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小时` : `剩 ${h} 小时`,
@@ -566,9 +568,9 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     };
     // 狀態標籤（卡片上的小標）比篩選卡片多帶「未繳」
     const TAG = {
-      en: { todo: 'Not submitted', missed: 'Overdue', done: 'Submitted' },
-      'zh-TW': { todo: '未繳・進行中', missed: '未繳・已過期', done: '已繳交' },
-      'zh-CN': { todo: '未缴・进行中', missed: '未缴・已过期', done: '已缴交' },
+      en: { todo: 'Not submitted', missed: 'Overdue', done: 'Submitted', wait: 'Not submitted' },
+      'zh-TW': { todo: '未繳・進行中', missed: '未繳・已過期', done: '已繳交', wait: '未繳' },
+      'zh-CN': { todo: '未缴・进行中', missed: '未缴・已过期', done: '已缴交', wait: '未缴' },
     };
     function detectLang() {
       const l = (document.documentElement.lang || '').toLowerCase();
@@ -710,6 +712,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
   .tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:0;white-space:nowrap;background:var(--c);color:#111}
   .item.done .tag{background:transparent;color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
   .tag.nolate{background:transparent;color:var(--missed);box-shadow:inset 0 0 0 1px var(--missed)}
+  .tag.wait{background:transparent;color:var(--sub);box-shadow:inset 0 0 0 1px var(--sub)}
   /* 忽略：卡片右邊的一條，滑過展開，點下去掃過整張卡再收起 */
   .item.can-ign{padding-right:30px}
   .ign{position:absolute;top:0;right:0;bottom:0;width:5px;display:flex;align-items:center;justify-content:center;overflow:hidden;
@@ -728,6 +731,8 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
   .ign-toggle{display:block;width:100%;margin:10px 0 4px;padding:10px;border:1px dashed var(--line2);background:transparent;
     color:var(--sub);font:inherit;font-size:13px;cursor:pointer;transition:color .15s,border-color .15s}
   .ign-toggle:hover{color:var(--ink);border-color:var(--sub)}
+  .when{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+  .opens{font-size:12px;font-weight:600;white-space:nowrap;color:var(--dim);letter-spacing:.5px}
   .left{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap;color:var(--sub);letter-spacing:.5px}
   .left.soon{color:var(--todo)}
   .left.urgent{color:var(--missed)}
@@ -820,6 +825,10 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
       const ms = ts - now, h = Math.floor(ms / 3600000), d = Math.floor(h / 24);
       return { text: T.left(d, h % 24), cls: h < 24 ? 'urgent' : h < 72 ? 'soon' : '' };
     }
+    function opensInfo(ts, now) {
+      const m = Math.max(1, Math.ceil((ts - now) / 60000)), h = Math.floor(m / 60);
+      return T.opensIn(Math.floor(h / 24), h % 24, m % 60);
+    }
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     function skeleton() { lastList = ''; $('.list').innerHTML = '<div class="skel"></div>'.repeat(5); }
 
@@ -829,8 +838,16 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
       const now = Date.now();
       if (!data) return;
       const all = data.items.map(h => ({ ...h, st: statusOf(h, now) }));
-      all.forEach(h => { h.urgent = h.st === 'todo' && h.deadline && h.deadline - now < DAY_MS; h.ign = !!ignored[hwId(h)]; });
-      // 忽略的作業不算數、不列出（只有已過期才能忽略，所以不影響待繳數）
+      let unIgn = false;
+      all.forEach(h => {
+        h.wait = h.st === 'todo' && h.start > now; // 還沒開放繳交：算在進行中，可以暫時忽略
+        h.urgent = h.st === 'todo' && !h.wait && h.deadline && h.deadline - now < DAY_MS;
+        h.ign = !!ignored[hwId(h)];
+        // 暫時忽略的作業一開放繳交就自動取消忽略
+        if (h.ign && h.st === 'todo' && !h.wait) { delete ignored[hwId(h)]; h.ign = false; unIgn = true; }
+      });
+      if (unIgn) { saveIgnored(); touchSync('ignore'); }
+      // 忽略的作業不算數、不列出（已過期且不可遲交、或還沒開放的才能忽略）
       const items = all.filter(h => !h.ign);
       const ignList = all.filter(h => h.ign);
       if (!ignList.length) showIgn = false;
@@ -878,18 +895,18 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
       let html = shown.length ? shown.map((h, i) => {
         const left = h.st === 'todo' && h.deadline ? leftInfo(h.deadline, now) : null;
         const score = h.st === 'done' && h.score && h.score !== '-' ? `<span class="score">${esc(h.score)}</span>` : '';
-        const canIgn = h.ign || (h.st === 'missed' && lateOK(h) === false);
+        const canIgn = h.ign || h.wait || (h.st === 'missed' && lateOK(h) === false);
         return `
         <a class="item ${h.st}${h.urgent ? ' urgent' : ''}${h.ign ? ' ignored' : ''}${canIgn ? ' can-ign' : ''}${seen.has(h.href) ? ' still' : ''}" href="${esc(h.href)}" style="animation-delay:${Math.min(i, 12) * 28}ms">
-          <div class="top-row"><span class="idx">${String(i + 1).padStart(2, '0')}</span><span class="tag">${TG[h.st]}</span>${h.st === 'missed' && lateOK(h) === false ? `<span class="tag nolate">${T.noLate}</span>` : ''}
-            ${left ? `<span class="left ${left.cls}">${left.text}</span>` : score}</div>
+          <div class="top-row"><span class="idx">${String(i + 1).padStart(2, '0')}</span><span class="tag">${h.wait ? TG.wait : TG[h.st]}</span>${h.st === 'missed' && lateOK(h) === false ? `<span class="tag nolate">${T.noLate}</span>` : ''}${h.wait ? `<span class="tag wait">${T.notOpen}</span>` : ''}
+            ${left ? `<span class="when"><span class="left ${left.cls}">${left.text}</span>${h.wait ? `<span class="opens">${opensInfo(h.start, now)}</span>` : ''}</span>` : score}</div>
           ${canIgn ? `<span class="ign" role="button" tabindex="0" title="${h.ign ? T.unignore : T.ignore}" data-id="${esc(hwId(h))}">${h.ign ? T.unignore : T.ignore}</span>` : ''}
           <div class="title">${esc(h.title)}</div>
           <div class="sub"><span>${ICON.cal}${h.deadline ? fmt(h.deadline) : esc(h.termText)}</span>
             <span>${ICON.book}${esc(h.course)}</span></div>
         </a>`;
       }).join('') : `<div class="msg">${q ? T.noMatch : T.empty}</div>`;
-      if (ignList.length && (showIgn || filter === 'missed' || filter === 'all')) {
+      if (ignList.length && (showIgn || filter === 'all' || ignList.some(h => h.st === filter))) {
         html += `<button type="button" class="ign-toggle">${showIgn ? T.hideIgnored : T.ignored(ignList.length)}</button>`;
       }
       // 內容完全一樣就不動 DOM
@@ -916,8 +933,10 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
       else if (st === 'missed') html = `<span class="t fca-missed">${TG.missed}</span>`;
       else if (st) {
         const left = leftInfo(deadline, now);
-        html = (h ? `<span class="t fca-todo">${TG.todo}</span>` : '') +
-          `<span class="${left.cls === 'urgent' ? 'fca-missed' : left.cls === 'soon' ? 'fca-todo' : 'fca-sub'}">${left.text}</span>`;
+        html = (h ? `<span class="t fca-todo">${h.wait ? TG.wait : TG.todo}</span>` : '') +
+          (h && h.wait ? `<span class="t fca-sub">${T.notOpen}</span>` : '') +
+          `<span class="${left.cls === 'urgent' ? 'fca-missed' : left.cls === 'soon' ? 'fca-todo' : 'fca-sub'}">${left.text}</span>` +
+          (h && h.wait ? `<span class="fca-sub">${opensInfo(h.start, now)}</span>` : '');
       }
       let box = dd.querySelector('.fca-hw');
       if (!html) { if (box) box.remove(); return; }
