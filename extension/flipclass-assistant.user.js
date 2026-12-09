@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.5.2
+// @version      2.5.3
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -422,7 +422,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.5.2';
+    let VERSION = '2.5.3';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -674,8 +674,8 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     transition:transform .4s var(--ease),opacity .3s,filter .3s}
   /* 滑到 All 上：+N 往左縮進數字裡，數字跳成含忽略的總數 */
   .stat .n .num{display:inline-block;font-variant-numeric:tabular-nums;transform-origin:left bottom;transition:transform .4s var(--ease)}
-  .stat.all.merge .plus{transform:translateX(-20px) scale(.4);opacity:0;filter:blur(2px)}
-  .stat.all.merge .num{transform:scale(1.06)}
+  .stat.merge .plus{transform:translateX(-20px) scale(.4);opacity:0;filter:blur(2px)}
+  .stat.merge .num{transform:scale(1.06)}
   .stat .l{font-size:12px;color:var(--sub);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* 搜尋 */
@@ -834,7 +834,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     function skeleton() { lastList = ''; $('.list').innerHTML = '<div class="skel"></div>'.repeat(5); }
 
     // 已經在畫面上的卡片重畫時不再播進場動畫（背景刷新才不會整片閃一下），只有新出現的才淡入
-    let seen = new Set(), seenView = null, lastList = '', allHot = false;
+    let seen = new Set(), seenView = null, lastList = '', hotStat = '';
     function render() {
       const now = Date.now();
       if (!data) return;
@@ -866,11 +866,14 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
       updateHomeworkPage(all, now);
 
       $('.meta').textContent = T.updated(fmt(data.time), items.length);
+      // 被忽略的作業顯示成數字後面的 +N：進行中（還沒開放的）掛在進行中，其他的掛在全部
+      const nIgTodo = ignList.filter(h => h.st === 'todo').length;
+      const ign = { todo: nIgTodo, all: ignList.length - nIgTodo };
       $('.stats').innerHTML = ['todo', 'missed', 'done', 'all'].map(k =>
         `<button class="stat ${k}${k === filter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === filter}">
            ${k === 'todo' && nUrgent ? `<span class="u" title="${esc(T.dueSoon(nUrgent))}">${nUrgent}</span>` : ''}
-           <div class="n">${k === 'all' && ignList.length ? `<span class="num" data-a="${n.all}" data-b="${all.length}">${n.all}</span>` : n[k]}${k === 'all' && ignList.length ? `<span class="plus" title="${esc(T.ignoredN(ignList.length))}">+${ignList.length}</span>` : ''}</div><div class="l">${T[k]}</div></button>`).join('');
-      if (allHot) mergeAll(true, true); // 背景刷新時滑鼠還停在 All 上，就直接維持合併狀態
+           <div class="n">${ign[k] ? `<span class="num" data-a="${n[k]}" data-b="${n[k] + ign[k]}">${n[k]}</span><span class="plus" title="${esc(T.ignoredN(ign[k]))}">+${ign[k]}</span>` : n[k]}</div><div class="l">${T[k]}</div></button>`).join('');
+      if (hotStat) mergeStat(hotStat, true, true); // 背景刷新時滑鼠還停在卡片上，就直接維持合併狀態
 
       // 課程下拉選單：只列有作業的課
       const courses = [...new Set(items.map(h => h.course))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
@@ -1367,8 +1370,8 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     $('.mask').addEventListener('click', () => setOpen(false));
     $('.refresh').addEventListener('click', () => refresh(true));
     // All 的 +N：滑過時合併成總數（數字用 rAF 跑上去／跑回來）
-    function mergeAll(on, instant) {
-      const st = $('.stat.all'), num = st && st.querySelector('.num[data-b]');
+    function mergeStat(k, on, instant) {
+      const st = $('.stat.' + k), num = st && st.querySelector('.num[data-b]');
       if (!num) return;
       st.classList.toggle('merge', on);
       const from = +num.textContent, to = +(on ? num.dataset.b : num.dataset.a);
@@ -1383,11 +1386,13 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
       num._raf = requestAnimationFrame(step);
     }
     $('.stats').addEventListener('pointerover', e => {
-      if (!allHot && e.target.closest('.stat.all')) { allHot = true; mergeAll(true); }
+      const st = e.target.closest('.stat');
+      const k = st && ['todo', 'all'].find(x => st.classList.contains(x));
+      if (k && k !== hotStat) { if (hotStat) mergeStat(hotStat, false); hotStat = k; mergeStat(k, true); }
     });
     $('.stats').addEventListener('pointerout', e => {
       const to = e.relatedTarget;
-      if (allHot && e.target.closest('.stat.all') && !(to && to.closest && to.closest('.stat.all'))) { allHot = false; mergeAll(false); }
+      if (hotStat && e.target.closest('.stat.' + hotStat) && !(to && to.closest && to.closest('.stat.' + hotStat))) { mergeStat(hotStat, false); hotStat = ''; }
     });
     $('.stats').addEventListener('click', e => {
       const b = e.target.closest('button[data-f]');
