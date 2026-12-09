@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.5.6
+// @version      2.5.7
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -422,7 +422,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.5.6';
+    let VERSION = '2.5.7';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -547,7 +547,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         todo: 'To do', missed: 'Overdue', done: 'Submitted', all: 'All',
         updated: (t, n) => `Updated ${t} · ${n} total`,
         left: (d, h) => d > 0 ? `${d}d ${h}h left` : `${h}h left`,
-        search: 'Search assignments or courses', loading: 'Loading…', empty: ['Nothing here 🎉', 'Nothing here, oh yeaaa 🎉', 'Nothing here, shhhh 🎉', 'Nothing here, congratulations 🎉', 'Nothing here, 100% 🎉', 'Nothing here, yea, uh, done 🎉', 'Nothing here, or go ask the teacher for more homework 🎉', 'Nothing here, go out touch some grass 😭', 'Nothing here, free time now woah 🎉', 'Nothing here, I… I don\'t know about any homework 🎉', 'Nothing here, purge complete 🎉', 'Nothing here, go to sleep 🎉', 'Ciallo ～(∠・ω< )⌒★'],
+        search: 'Search assignments or courses', loading: 'Loading…', empty: ['Nothing here 🎉', 'Nothing here, oh yeaaa 🎉', 'Nothing here, shhhh 🎉', 'Nothing here, congratulations 🎉', 'Nothing here, 100% 🎉', 'Nothing here, yea, uh, done 🎉', 'Nothing here, or go ask the teacher for more homework 🎉', 'Nothing here, go out touch some grass 😭', 'Nothing here, free time now woah 🎉', 'Nothing here, homework? Never heard of it 🎉', 'Nothing here, purge complete 🎉', 'Nothing here, go to sleep 🎉', 'Ciallo ～(∠・ω< )⌒★'],
         noMatch: 'No matching assignments', error: 'Failed to load. Tap refresh to try again.',
       },
       'zh-TW': {
