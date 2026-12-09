@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.5.4
+// @version      2.5.5
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -422,7 +422,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.5.4';
+    let VERSION = '2.5.5';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -547,7 +547,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         todo: 'To do', missed: 'Overdue', done: 'Submitted', all: 'All',
         updated: (t, n) => `Updated ${t} · ${n} total`,
         left: (d, h) => d > 0 ? `${d}d ${h}h left` : `${h}h left`,
-        search: 'Search assignments or courses', loading: 'Loading…', empty: ['Nothing here 🎉', 'Nothing here, oh yeaaa 😎', 'Nothing here, shhhh 🤫', 'Congratulations 🥳', '100% ✅', 'Yea, nothing here 👌', 'Or ask the teacher for more? 😏', 'All clear, go touch grass 🌱', 'Free time unlocked 🔓', 'Homework? Never heard of it 😌', 'Inbox zero, homework edition 📭', 'Nap time 😴'],
+        search: 'Search assignments or courses', loading: 'Loading…', empty: ['Nothing here 🎉', 'Nothing here, oh yeaaa 🎉', 'Nothing here, shhhh 🎉', 'Nothing here, congratulations 🎉', 'Nothing here, 100% 🎉', 'Nothing here, yea, uh, done 🎉', 'Nothing here, or go ask the teacher for more homework 🎉', 'Nothing here, go out touch some grass 😭', 'Nothing here, free time now woah 🎉', 'Nothing here, I… I don\'t know about any homework 🎉', 'Nothing here, purge complete 🎉', 'Nothing here, go to sleep 🎉'],
         noMatch: 'No matching assignments', error: 'Failed to load. Tap refresh to try again.',
       },
       'zh-TW': {
@@ -555,7 +555,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         todo: '進行中', missed: '已過期', done: '已繳交', all: '全部',
         updated: (t, n) => `更新於 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小時` : `剩 ${h} 小時`,
-        search: '搜尋作業或課程', loading: '載入中…', empty: ['已全部完成 🎉', '全部完成，oh yeaaa 😎', '全部完成，噓～ 🤫', '恭喜恭喜 🥳', '100% ✅', '對，這裡什麼都沒有 👌', '還是去跟老師多要一點？😏', '清空了，出去走走吧 🌱', '自由時間解鎖 🔓', '作業？沒聽過 😌', '作業清零 📭', '可以去睡午覺了 😴'],
+        search: '搜尋作業或課程', loading: '載入中…', empty: ['已全部完成 🎉', '已全部完成，oh yeaaa 🎉', '已全部完成，shhhh 🎉', '已全部完成，恭喜 🎉', '已全部完成，100% 🎉', '已全部完成，對，呃，完成了 🎉', '已全部完成，不然你去跟老師多要點作業 🎉', '已全部完成，去外面觸碰一些草 😭', '已全部完成，你自由了（大概）🎉', '已全部完成，我…我才不知道什麼作業呢 🎉', '已全部完成，肅清完畢 🎉', '已全部完成，去睡覺吧 🎉'],
         noMatch: '找不到符合的作業', error: '讀取失敗，請按重新整理再試一次',
       },
       'zh-CN': {
@@ -563,7 +563,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         todo: '进行中', missed: '已过期', done: '已缴交', all: '全部',
         updated: (t, n) => `更新于 ${t}・共 ${n} 份`,
         left: (d, h) => d > 0 ? `剩 ${d} 天 ${h} 小时` : `剩 ${h} 小时`,
-        search: '搜索作业或课程', loading: '加载中…', empty: ['已全部完成 🎉', '全部完成，oh yeaaa 😎', '全部完成，嘘～ 🤫', '恭喜恭喜 🥳', '100% ✅', '对，这里什么都没有 👌', '还是去跟老师多要一点？😏', '清空了，出去走走吧 🌱', '自由时间解锁 🔓', '作业？没听过 😌', '作业清零 📭', '可以去睡午觉了 😴'],
+        search: '搜索作业或课程', loading: '加载中…', empty: ['已全部完成 🎉', '已全部完成，oh yeaaa 🎉', '已全部完成，shhhh 🎉', '已全部完成，恭喜 🎉', '已全部完成，100% 🎉', '已全部完成，对，呃，完成了 🎉', '已全部完成，不然你去跟老师多要点作业 🎉', '已全部完成，去外面触碰一些草 😭', '已全部完成，你自由了（大概）🎉', '已全部完成，我…我才不知道什么作业呢 🎉', '已全部完成，肃清完毕 🎉', '已全部完成，去睡觉吧 🎉'],
         noMatch: '找不到符合的作业', error: '读取失败，请按刷新再试一次',
       },
     };
