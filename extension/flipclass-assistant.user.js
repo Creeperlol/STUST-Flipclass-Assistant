@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.5.7
+// @version      2.5.8
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -422,7 +422,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.5.7';
+    let VERSION = '2.5.8';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -567,8 +567,8 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         noMatch: '找不到符合的作业', error: '读取失败，请按刷新再试一次',
       },
     };
-    // 空清單的台詞：每次載入頁面隨機挑一句（三種語言同一個位置，切語言意思不變）
-    const EMPTY_PICK = Math.random();
+    // 空清單的台詞：每次打開面板隨機換一句（三種語言同一個位置，切語言意思不變）
+    let emptyPick = Math.random();
     // 狀態標籤（卡片上的小標）比篩選卡片多帶「未繳」
     const TAG = {
       en: { todo: 'Not submitted', missed: 'Overdue', done: 'Submitted', wait: 'Not submitted' },
@@ -911,7 +911,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
           <div class="sub"><span>${ICON.cal}${h.deadline ? fmt(h.deadline) : esc(h.termText)}</span>
             <span>${ICON.book}${esc(h.course)}</span></div>
         </a>`;
-      }).join('') : `<div class="msg">${q ? T.noMatch : T.empty[Math.floor(EMPTY_PICK * T.empty.length)]}</div>`;
+      }).join('') : `<div class="msg">${q ? T.noMatch : T.empty[Math.floor(emptyPick * T.empty.length)]}</div>`;
       if (ignList.length && (showIgn || filter === 'all' || ignList.some(h => h.st === filter))) {
         html += `<button type="button" class="ign-toggle">${showIgn ? T.hideIgnored : T.ignored(ignList.length)}</button>`;
       }
@@ -1355,6 +1355,9 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         syncTop();
         prevOverflow = document.documentElement.style.overflow;
         document.documentElement.style.overflow = 'hidden'; // 開著時背景頁面不捲動
+        // 換一句空清單台詞（不跟上一句重複）
+        const nE = T.empty.length, oldE = Math.floor(emptyPick * nE);
+        emptyPick = ((oldE + 1 + Math.floor(Math.random() * (nE - 1))) % nE + 0.5) / nE;
         if (data) { seenView = null; lastList = ''; render(); } // 重新播放卡片進場動畫
         // 每次打開都在背景更新一次（先顯示快取，抓完自動換新）；1 分鐘內重複開關就不重抓
         if (!data || Date.now() - data.time > 60 * 1000) refresh(true);
