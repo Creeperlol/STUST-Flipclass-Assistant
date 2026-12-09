@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STUST Flipclass Assistant
 // @namespace    https://github.com/Creeperlol/STUST-Flipclass-Assistant
-// @version      2.5.8
+// @version      2.5.9
 // @description  FlipClass assignment overview: submitted / to do / overdue across all courses (follows the site language)
 // @author       Creeperlol
 // @license      CC-BY-NC-SA-4.0
@@ -422,7 +422,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     try { framed = window.top !== window.self; } catch (e) { /* 跨網域的上層視窗 */ }
     if (framed) return;
     const REPO = 'https://github.com/Creeperlol/STUST-Flipclass-Assistant';
-    let VERSION = '2.5.8';
+    let VERSION = '2.5.9';
     try { VERSION = GM_info.script.version; } catch (e) {
       try { VERSION = chrome.runtime.getManifest().version; } catch (e2) { /* bookmarklet */ }
     }
@@ -567,8 +567,12 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         noMatch: '找不到符合的作业', error: '读取失败，请按刷新再试一次',
       },
     };
-    // 空清單的台詞：每次打開面板隨機換一句（三種語言同一個位置，切語言意思不變）
+    // 空清單的台詞：每次打開面板、切換篩選都隨機換一句，不跟上一句重複（三種語言同一個位置，切語言意思不變）
     let emptyPick = Math.random();
+    const nextEmpty = () => {
+      const n = I18N.en.empty.length, old = Math.floor(emptyPick * n);
+      emptyPick = ((old + 1 + Math.floor(Math.random() * (n - 1))) % n + 0.5) / n;
+    };
     // 狀態標籤（卡片上的小標）比篩選卡片多帶「未繳」
     const TAG = {
       en: { todo: 'Not submitted', missed: 'Overdue', done: 'Submitted', wait: 'Not submitted' },
@@ -1355,9 +1359,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
         syncTop();
         prevOverflow = document.documentElement.style.overflow;
         document.documentElement.style.overflow = 'hidden'; // 開著時背景頁面不捲動
-        // 換一句空清單台詞（不跟上一句重複）
-        const nE = T.empty.length, oldE = Math.floor(emptyPick * nE);
-        emptyPick = ((oldE + 1 + Math.floor(Math.random() * (nE - 1))) % nE + 0.5) / nE;
+        nextEmpty();
         if (data) { seenView = null; lastList = ''; render(); } // 重新播放卡片進場動畫
         // 每次打開都在背景更新一次（先顯示快取，抓完自動換新）；1 分鐘內重複開關就不重抓
         if (!data || Date.now() - data.time > 60 * 1000) refresh(true);
@@ -1401,7 +1403,7 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     });
     $('.stats').addEventListener('click', e => {
       const b = e.target.closest('button[data-f]');
-      if (b && (b.dataset.f !== filter || showIgn)) { filter = b.dataset.f; showIgn = false; render(); $('.list').scrollTop = 0; }
+      if (b && (b.dataset.f !== filter || showIgn)) { filter = b.dataset.f; showIgn = false; nextEmpty(); render(); $('.list').scrollTop = 0; }
     });
     // 忽略／取消忽略（按鈕在作業連結裡面，不要觸發換頁）
     function toggleIgnore(el) {
@@ -1425,14 +1427,14 @@ li:is(.fca-now-li,.fca-next-li) .inline>div[style*="margin-left"]{margin-right:3
     $('.list').addEventListener('click', e => {
       const ign = e.target.closest('.ign');
       if (ign) { e.preventDefault(); e.stopPropagation(); toggleIgnore(ign); return; }
-      if (e.target.closest('.ign-toggle')) { showIgn = !showIgn; render(); $('.list').scrollTop = 0; }
+      if (e.target.closest('.ign-toggle')) { showIgn = !showIgn; nextEmpty(); render(); $('.list').scrollTop = 0; }
     });
     $('.list').addEventListener('keydown', e => {
       const ign = e.target.closest('.ign');
       if (ign && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); toggleIgnore(ign); }
     });
     $('.search input').addEventListener('input', e => { query = e.target.value; render(); });
-    $('.tools .course').addEventListener('change', e => { ui.course = e.target.value; saveUI(); render(); $('.list').scrollTop = 0; });
+    $('.tools .course').addEventListener('change', e => { ui.course = e.target.value; saveUI(); nextEmpty(); render(); $('.list').scrollTop = 0; });
     $('.tools .sort').addEventListener('change', e => { ui.sort = e.target.value; saveUI(); render(); });
     $('.ics').addEventListener('click', exportIcs);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) setOpen(false); });
